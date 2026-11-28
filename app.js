@@ -1,0 +1,431 @@
+/* ==========================================================================
+   Mahmoud Basha | Lead Data Analyst — Interactive App Logic
+   ========================================================================== */
+
+/* ===== 1. SMART IMAGE RESOLVER (images/ -> root -> fallback) ===== */
+function attachSmartImage(imgEl, baseName, onAllFailed) {
+  const candidates = [
+    `images/${baseName}`,
+    baseName,
+    `images/${baseName.replace(/\.jpg$/i, '.png')}`,
+    `images/${baseName.replace(/\.jpg$/i, '.jpeg')}`,
+    `images/${baseName.replace(/\.png$/i, '.jpg')}`
+  ];
+  let idx = 0;
+  imgEl.onerror = () => {
+    idx++;
+    if (idx < candidates.length) imgEl.src = candidates[idx];
+    else if (typeof onAllFailed === 'function') onAllFailed();
+  };
+  imgEl.src = candidates[0];
+}
+
+document.querySelectorAll('.mb-photo').forEach(img => {
+  attachSmartImage(img, 'Mahmoud Basha.jpg', () => {
+    img.style.display = 'none';
+    const fb = document.getElementById('heroFallback');
+    if (fb) fb.classList.add('show');
+  });
+});
+
+/* ===== 2. INTRO DISMISSAL ===== */
+const intro = document.getElementById('intro-screen');
+function closeIntro() { if (intro) intro.classList.add('done'); }
+const skipBtn = document.getElementById('skipIntroBtn');
+if (skipBtn) skipBtn.addEventListener('click', closeIntro);
+setTimeout(closeIntro, 1950);
+
+/* ===== 3. MOBILE MENU ===== */
+const menuToggle = document.getElementById('menuToggle');
+const mobileDrawer = document.getElementById('mobileDrawer');
+menuToggle.addEventListener('click', () => mobileDrawer.classList.toggle('open'));
+mobileDrawer.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobileDrawer.classList.remove('open')));
+
+/* ===== 4. LIQUID GLASS MOUSE SHEEN ===== */
+document.querySelectorAll('.glass').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+    card.style.setProperty('--my', `${e.clientY - r.top}px`);
+  });
+});
+
+/* ===== 5. DATA ANALYST LAB (WHAT-IF + TELEMETRY + TABS + COPY) ===== */
+document.querySelectorAll('.lab-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.lab-tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.lab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+  });
+});
+
+const rngGrowth = document.getElementById('rngGrowth');
+const rngCollect = document.getElementById('rngCollect');
+const rngOpex = document.getElementById('rngOpex');
+const telemetryEl = document.getElementById('chartTelemetry');
+
+function updateSim() {
+  const g = parseInt(rngGrowth.value, 10);
+  const c = parseInt(rngCollect.value, 10);
+  const o = parseInt(rngOpex.value, 10);
+
+  document.getElementById('lblGrowth').textContent = (g >= 0 ? '+' : '') + g + '%';
+  document.getElementById('lblCollect').textContent = c + '%';
+  document.getElementById('lblOpex').textContent = o + '%';
+
+  const rev = 412.8 * (1 + g / 100);
+  const cash = rev * (c / 100);
+  const margin = Math.max(8, 62 - o - (100 - c) * 0.25);
+
+  document.getElementById('kpiRev').textContent = rev.toFixed(1) + 'M';
+  document.getElementById('kpiCash').textContent = cash.toFixed(1) + 'M';
+  document.getElementById('kpiMargin').textContent = margin.toFixed(1) + '%';
+
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const pts = months.map((_, i) => Math.max(18, Math.min(125, 42 * (1 + Math.sin(i * 0.55) * 0.14 + (i * (g / 100) / 11)))));
+  const tgt = months.map((_, i) => Math.max(18, Math.min(125, 38 * (1 + i * 0.045))));
+  const maxV = Math.max(...pts, ...tgt, 90);
+  const coords = pts.map((v, i) => `${24 + i * 43},${124 - (v / maxV) * 90}`);
+  const tCoords = tgt.map((v, i) => `${24 + i * 43},${124 - (v / maxV) * 90}`);
+
+  const svg = document.getElementById('simChart');
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="sg" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.38"/>
+        <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.01"/>
+      </linearGradient>
+    </defs>
+    <path d="M24,124 L${coords.join(' L')} L497,124 Z" fill="url(#sg)"/>
+    <path d="M${tCoords.join(' L')}" fill="none" stroke="#2DD4BF" stroke-width="1.6" stroke-dasharray="4 4" opacity="0.72"/>
+    <path d="M${coords.join(' L')}" fill="none" stroke="#F7DC94" stroke-width="2.8" stroke-linecap="round"/>
+    ${pts.map((v, i) => {
+      const mVal = ((rev / 12) * (v / 52)).toFixed(1);
+      const x = 24 + i * 43;
+      const y = 124 - (v / maxV) * 90;
+      return `<g class="sim-pt" data-m="${months[i]}" data-v="${mVal}M" style="cursor:pointer;">
+        <circle cx="${x}" cy="${y}" r="12" fill="transparent"/>
+        <circle cx="${x}" cy="${y}" r="3.6" fill="#F7DC94" stroke="#05080F" stroke-width="1.2"/>
+        <text x="${x}" y="141" text-anchor="middle" fill="#8B97AE" font-size="9" font-family="JetBrains Mono">${months[i]}</text>
+      </g>`;
+    }).join('')}
+  `;
+
+  svg.querySelectorAll('.sim-pt').forEach(pt => {
+    const show = () => {
+      if (telemetryEl) telemetryEl.textContent = `${pt.dataset.m}: ${pt.dataset.v} EGP`;
+    };
+    pt.addEventListener('mouseenter', show);
+    pt.addEventListener('click', show);
+  });
+}
+
+[rngGrowth, rngCollect, rngOpex].forEach(el => el.addEventListener('input', updateSim));
+updateSim();
+
+document.querySelectorAll('.copy-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    navigator.clipboard.writeText(document.getElementById(`code-${btn.dataset.copy}`).innerText).then(() => {
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = 'Copy', 1500);
+    });
+  });
+});
+
+/* ===== 6. DASHBOARDS (8 REAL IMAGES + 2 NATIVE POWER BI) ===== */
+function makeNativeMarketing() {
+  return `<div class="pbi-scaler"><div class="pbi-canvas">
+    <div class="pbi-topbar">
+      <div style="font-weight:800;font-size:15px;">Marketing & Lead-Gen Command Center — Meta & TikTok</div>
+      <div style="font-size:11px;color:#D9AE4F;font-family:JetBrains Mono;">FY 2026 · LIVE ROAS MODEL</div>
+    </div>
+    <div class="pbi-kpi-row" style="grid-template-columns:repeat(5,1fr);">
+      <div class="pbi-kpi"><div class="lbl">Total Ad Spend</div><div class="val" style="color:#F7DC94;">4.82M EGP</div><div class="sub">Meta 68% · TikTok 32%</div></div>
+      <div class="pbi-kpi"><div class="lbl">Qualified Leads</div><div class="val" style="color:#38BDF8;">18,420</div><div class="sub">+24.6% MoM</div></div>
+      <div class="pbi-kpi"><div class="lbl">Avg Cost / Lead</div><div class="val" style="color:#2DD4BF;">261.7 EGP</div><div class="sub">-11.4% vs Target</div></div>
+      <div class="pbi-kpi"><div class="lbl">Closed Deals</div><div class="val">412</div><div class="sub">2.24% Lead-to-Deal</div></div>
+      <div class="pbi-kpi"><div class="lbl">Blended ROAS</div><div class="val" style="color:#2DD4BF;">9.4x</div><div class="sub">45.3M Attributed Rev</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:12px;flex:1;">
+      <div class="pbi-panel">
+        <div class="pbi-panel-title"><span>Monthly Leads vs. CPL Trend</span><span style="color:#2DD4BF;">Meta & TikTok Combined</span></div>
+        <svg viewBox="0 0 500 185" style="width:100%;height:185px;">
+          ${[72,94,118,108,136,148,162,155].map((h,i)=>`
+            <rect x="${22+i*58}" y="${165-h}" width="32" height="${h}" rx="4" fill="${i%2?'#38BDF8':'#D9AE4F'}" opacity="0.88"/>
+            <text x="${38+i*58}" y="${159-h}" text-anchor="middle" fill="#E2E8F0" font-size="10">${(1.4+i*0.32).toFixed(1)}K</text>
+            <text x="${38+i*58}" y="180" text-anchor="middle" fill="#8B97AE" font-size="10">${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug'][i]}</text>
+          `).join('')}
+        </svg>
+      </div>
+      <div class="pbi-panel">
+        <div class="pbi-panel-title"><span>Campaign Funnel Efficiency</span><span style="color:#F7DC94;">Top Channels</span></div>
+        <table class="pbi-table">
+          <thead><tr><th>Campaign</th><th>Spend</th><th>Leads</th><th>ROAS</th></tr></thead>
+          <tbody>
+            <tr><td>Interior Luxury — Meta</td><td>1.95M</td><td>7,410</td><td style="color:#2DD4BF;font-weight:700;">11.2x</td></tr>
+            <tr><td>Smart Home IoT — TikTok</td><td>1.14M</td><td>4,890</td><td style="color:#2DD4BF;font-weight:700;">8.9x</td></tr>
+            <tr><td>Retargeting Lookalike</td><td>0.88M</td><td>3,620</td><td style="color:#F7DC94;font-weight:700;">10.1x</td></tr>
+            <tr><td>Turnkey Finishing Promo</td><td>0.85M</td><td>2,500</td><td style="color:#38BDF8;font-weight:700;">7.4x</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div></div>`;
+}
+
+function makeNativeOperations() {
+  return `<div class="pbi-scaler"><div class="pbi-canvas">
+    <div class="pbi-topbar">
+      <div style="font-weight:800;font-size:15px;">Operations & Project Delay Forecasting — PlanSee 2026</div>
+      <div style="font-size:11px;color:#2DD4BF;font-family:JetBrains Mono;">INVENTORY & SCHEDULE RISK</div>
+    </div>
+    <div class="pbi-kpi-row" style="grid-template-columns:repeat(4,1fr);">
+      <div class="pbi-kpi"><div class="lbl">Active Site Projects</div><div class="val" style="color:#F7DC94;">133</div><div class="sub">84% On Schedule</div></div>
+      <div class="pbi-kpi"><div class="lbl">Projected Avg Delay</div><div class="val" style="color:#F43F5E;">11.4 Days</div><div class="sub">Down from 18.2 Days</div></div>
+      <div class="pbi-kpi"><div class="lbl">Fast-Moving Stock</div><div class="val" style="color:#2DD4BF;">64.2%</div><div class="sub">Turnover: 6.8x / yr</div></div>
+      <div class="pbi-kpi"><div class="lbl">Dead Stock Exposure</div><div class="val" style="color:#38BDF8;">1.84M EGP</div><div class="sub">Flagged for Clearance</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1.25fr;gap:12px;flex:1;">
+      <div class="pbi-panel">
+        <div class="pbi-panel-title"><span>Stock Movement Classification</span><span>Ledger Value</span></div>
+        <div style="display:grid;gap:12px;margin-top:16px;">
+          ${[['Fast Moving (A)','64.2%','#2DD4BF',86],['Medium Moving (B)','21.8%','#38BDF8',54],['Slow Moving (C)','9.4%','#D9AE4F',32],['Dead Stock (D)','4.6%','#F43F5E',18]].map(r=>`
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px;"><span>${r[0]}</span><strong>${r[1]}</strong></div>
+              <div style="height:10px;background:rgba(255,255,255,.07);border-radius:99px;overflow:hidden;"><div style="width:${r[3]}%;height:100%;background:${r[2]};"></div></div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+      <div class="pbi-panel">
+        <div class="pbi-panel-title"><span>High-Risk Delay Forecast Watchlist</span><span style="color:#F43F5E;">Deviation Model</span></div>
+        <table class="pbi-table">
+          <thead><tr><th>Project ID</th><th>Site Lead</th><th>Completion</th><th>Est. Delay</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>PS-2026-041</td><td class="blur-name">Eng. Karim M.</td><td>72%</td><td style="color:#F43F5E;font-weight:700;">+19 Days</td><td>Critical</td></tr>
+            <tr><td>PS-2026-089</td><td class="blur-name">Eng. Salma A.</td><td>85%</td><td style="color:#D9AE4F;font-weight:700;">+8 Days</td><td>Watchlist</td></tr>
+            <tr><td>PS-2026-104</td><td class="blur-name">Eng. Tarek H.</td><td>91%</td><td style="color:#2DD4BF;font-weight:700;">+2 Days</td><td>On Track</td></tr>
+            <tr><td>PS-2026-118</td><td class="blur-name">Eng. Omar S.</td><td>64%</td><td style="color:#F43F5E;font-weight:700;">+15 Days</td><td>Critical</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div></div>`;
+}
+
+function makeGenericFallback(p) {
+  return `<div class="pbi-scaler"><div class="pbi-canvas" style="justify-content:center;align-items:center;text-align:center;">
+    <div style="padding:10px 18px;border-radius:99px;border:1px solid rgba(217,174,79,.4);color:#F7DC94;font-family:JetBrains Mono;font-size:12px;">${p.tool}</div>
+    <h3 style="font-size:28px;margin:14px 0 8px;font-family:Bricolage Grotesque;">${p.title}</h3>
+    <p style="max-width:560px;color:#9BA9C0;font-size:14px;margin:0 0 18px;">${p.desc}</p>
+    <div style="font-family:JetBrains Mono;font-size:12px;color:#2DD4BF;">Upload images/${p.img} to GitHub</div>
+  </div></div>`;
+}
+
+const PROJECTS = [
+  { title: "Executive Radar — Contracts & Clients 2026", tool: "Power BI · DAX · Arabic Executive UI", desc: "CEO radar monitoring 362 total projects, 464.29M total contract value, 27.62M AR receivables, 21 execution-without-contract alerts, and account manager risk scoring.", img: "555726.jpg", masks: [{ left: "4%", top: "30%", width: "8%", height: "25%" }, { left: "11%", top: "64%", width: "26%", height: "31%" }] },
+  { title: "Executive Client & Financial Command Center", tool: "Power BI · Financial Modeling", desc: "Command center tracking 462.4M EGP total contract sales, 94.7% collection rate, -24.3M payable accounts, -3.5M bad-debt exposure, and top 25 client concentration matrix.", img: "555727.jpg", masks: [{ left: "4%", top: "69%", width: "10%", height: "23%" }] },
+  { title: "Home Decor — Sales & Payment Analytics", tool: "Power BI · Interactive Slicers", desc: "Retail profitability dashboard analyzing 37K total profit across 500 orders and 17 categories, highlighting COD (43.74%) vs UPI (20.61%) payment share and top cities.", img: "Screenshot_20240308_222848.png" },
+  { title: "Vrinda Clothing Studio — Profit & Orders", tool: "Power BI · E-Commerce Analytics", desc: "Full e-commerce performance tracker covering 20M profit, 28.47K orders, 690.61 average profit per unit, gender split, size breakdown, and channel attribution.", img: "Screenshot (9).png" },
+  { title: "X Company — National Sales & COGS Dashboard", tool: "Excel · Power Pivot · Maps", desc: "Comprehensive sales overview tracking 2.29M total sales, 2.15M COGS, 9,994 orders, 793 customers, geographic state mapping, and multi-year trends.", img: "Screenshot_20240308_222923.png" },
+  { title: "MENA Regional Sales & Profit Dashboard", tool: "Excel · Dynamic Dashboards", desc: "Regional profitability model across UAE, Saudi Arabia, Egypt, Algeria, Morocco, and Iraq tracking $39.78M total profit, 4,219 customers, and Corporate vs Consumer mix.", img: "Screenshot_20240308_222939.png" },
+  { title: "Spotify Tracks & Audio Features Dashboard", tool: "Power BI · Custom Dark UI", desc: "Interactive music analytics dashboard exploring 952 tracks across energy, speechiness, and liveness trends, Major vs Minor key distribution, and top tracks.", img: "Screenshot_20240501_235357.png" },
+  { title: "Retail Revenue & Discount Strategy Dashboard", tool: "Excel · Customer Segmentation", desc: "Revenue and promotional analytics tracking $232.9K revenue, $59.8 average order value, 3.8 rating, discount share, shipping preferences, and seasonal income.", img: "Screenshot_20240606_142917.jpg" },
+  { title: "Marketing & Lead-Gen Command Center", tool: "Power BI · Meta & TikTok ROAS", desc: "Executive marketing report built for CEO & Marketing Manager tracking 4.82M EGP spend, 18,420 qualified leads, 261.7 EGP CPL, and 9.4x blended ROAS.", native: makeNativeMarketing },
+  { title: "Operations & Project Delay Forecasting", tool: "Power BI · Predictive DAX · Inventory", desc: "Operational control tower projecting final site delays from live schedule deviation rates alongside Fast/Medium/Slow/Dead stock classification.", native: makeNativeOperations }
+];
+
+let activeIdx = 0, autoTimer = null;
+const stage = document.getElementById('carouselStage');
+const dotsWrap = document.getElementById('carouselDots');
+
+function buildCarousel() {
+  stage.innerHTML = ''; dotsWrap.innerHTML = '';
+  PROJECTS.forEach((p, i) => {
+    const slide = document.createElement('div');
+    slide.className = 'slide-item';
+    if (p.img) {
+      const img = document.createElement('img');
+      img.className = 'real-shot'; img.alt = p.title;
+      attachSmartImage(img, p.img, () => { slide.innerHTML = makeGenericFallback(p); scaleAllPBI(); });
+      slide.appendChild(img);
+      if (p.masks) p.masks.forEach(m => { const mask = document.createElement('div'); mask.className = 'privacy-mask'; Object.assign(mask.style, m); slide.appendChild(mask); });
+    } else if (p.native) slide.innerHTML = p.native();
+
+    slide.addEventListener('click', () => (i === activeIdx ? openFullscreen(i) : goToSlide(i)));
+    stage.appendChild(slide);
+
+    const dot = document.createElement('button');
+    dot.className = 'dot'; dot.addEventListener('click', () => goToSlide(i));
+    dotsWrap.appendChild(dot);
+  });
+  updateCarousel(); scaleAllPBI();
+}
+
+function scaleAllPBI() {
+  document.querySelectorAll('.pbi-scaler').forEach(scaler => {
+    const canvas = scaler.querySelector('.pbi-canvas');
+    if (canvas) canvas.style.transform = `scale(${(scaler.clientWidth || 720) / 960})`;
+  });
+}
+window.addEventListener('resize', scaleAllPBI);
+
+function updateCarousel() {
+  const n = PROJECTS.length;
+  stage.querySelectorAll('.slide-item').forEach((s, i) => {
+    s.classList.remove('active', 'prev', 'next', 'far-prev', 'far-next');
+    const diff = (i - activeIdx + n) % n;
+    if (diff === 0) s.classList.add('active');
+    else if (diff === 1) s.classList.add('next');
+    else if (diff === n - 1) s.classList.add('prev');
+    else if (diff <= n / 2) s.classList.add('far-next');
+    else s.classList.add('far-prev');
+  });
+  dotsWrap.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === activeIdx));
+  const p = PROJECTS[activeIdx];
+  const card = document.getElementById('slideInfoCard');
+  card.style.animation = 'none'; void card.offsetWidth; card.style.animation = 'popUpCard 0.42s cubic-bezier(.22,1,.36,1)';
+  document.getElementById('infoIndex').textContent = `${String(activeIdx + 1).padStart(2, '0')} / ${n}`;
+  document.getElementById('infoTool').textContent = p.tool;
+  document.getElementById('infoTitle').textContent = p.title;
+  document.getElementById('infoDesc').textContent = p.desc;
+}
+
+function goToSlide(idx) { activeIdx = (idx + PROJECTS.length) % PROJECTS.length; updateCarousel(); restartAuto(); }
+function restartAuto() { clearInterval(autoTimer); autoTimer = setInterval(() => { activeIdx = (activeIdx + 1) % PROJECTS.length; updateCarousel(); }, 3000); }
+
+document.getElementById('prevSlide').addEventListener('click', () => goToSlide(activeIdx - 1));
+document.getElementById('nextSlide').addEventListener('click', () => goToSlide(activeIdx + 1));
+stage.addEventListener('mouseenter', () => clearInterval(autoTimer));
+stage.addEventListener('mouseleave', restartAuto);
+
+let touchStartX = 0;
+stage.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; clearInterval(autoTimer); }, { passive: true });
+stage.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  if (Math.abs(dx) > 40) goToSlide(activeIdx + (dx < 0 ? 1 : -1)); else restartAuto();
+}, { passive: true });
+
+const privacyBtn = document.getElementById('privacyBtn');
+privacyBtn.addEventListener('click', () => {
+  const off = document.body.classList.toggle('no-privacy-blur');
+  privacyBtn.classList.toggle('active', !off);
+  privacyBtn.textContent = off ? 'Client Blur: OFF' : 'Client Blur: ON';
+});
+
+const fsModal = document.getElementById('fsModal');
+function openFullscreen(i) {
+  const p = PROJECTS[i];
+  document.getElementById('fsTool').textContent = p.tool;
+  document.getElementById('fsTitle').textContent = p.title;
+  document.getElementById('fsDesc').textContent = p.desc;
+  const media = document.getElementById('fsMedia'); media.innerHTML = '';
+  if (p.img) {
+    const img = document.createElement('img');
+    img.style.cssText = 'width:100%;height:100%;object-fit:contain;background:#090C12;';
+    attachSmartImage(img, p.img, () => { media.innerHTML = makeGenericFallback(p); scaleAllPBI(); });
+    media.appendChild(img);
+  } else if (p.native) media.innerHTML = p.native();
+  fsModal.classList.add('open'); clearInterval(autoTimer); setTimeout(scaleAllPBI, 40);
+}
+document.getElementById('openFullscreenBtn').addEventListener('click', () => openFullscreen(activeIdx));
+document.getElementById('closeFsModal').addEventListener('click', () => { fsModal.classList.remove('open'); restartAuto(); });
+fsModal.addEventListener('click', e => { if (e.target === fsModal) { fsModal.classList.remove('open'); restartAuto(); } });
+
+buildCarousel(); restartAuto();
+
+/* ===== 7. CARTOON AVATAR GUIDE (POINTING ARM + SCROLL AWARE + MENU) ===== */
+const guideBubbleWrap = document.getElementById('guideBubbleWrap');
+const guideBubbleText = document.getElementById('guideBubbleText');
+const guideBubbleClose = document.getElementById('guideBubbleClose');
+const guideMenu = document.getElementById('guideMenu');
+const guideOrbBtn = document.getElementById('guideOrbBtn');
+const avatarArm = document.getElementById('avatar-arm');
+
+let bubbleMuted = false;
+guideBubbleClose.addEventListener('click', (e) => {
+  e.stopPropagation();
+  bubbleMuted = true;
+  guideBubbleWrap.classList.add('hidden');
+});
+
+guideOrbBtn.addEventListener('click', () => {
+  const isOpen = guideMenu.classList.toggle('open');
+  if (isOpen) {
+    guideBubbleWrap.classList.add('hidden');
+  } else if (!bubbleMuted) {
+    guideBubbleWrap.classList.remove('hidden');
+  }
+});
+
+function pointArmToward(el) {
+  const av = guideOrbBtn.getBoundingClientRect();
+  const t = el.getBoundingClientRect();
+  const dy = (t.top + t.height / 2) - (av.top + av.height / 2);
+  const dx = (t.left + t.width / 2) - (av.left + av.width / 2);
+  const deg = Math.max(-42, Math.min(42, Math.atan2(dy, Math.abs(dx)) * (180 / Math.PI)));
+  avatarArm.style.transform = `rotate(${deg}deg)`;
+}
+
+document.querySelectorAll('[data-guide]').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    guideBubbleText.textContent = el.dataset.guide;
+    if (!bubbleMuted && !guideMenu.classList.contains('open')) guideBubbleWrap.classList.remove('hidden');
+    pointArmToward(el);
+  });
+});
+
+// Mobile & Scroll-aware Guide Updates
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting && entry.target.dataset.guide) {
+        guideBubbleText.textContent = entry.target.dataset.guide;
+        pointArmToward(entry.target);
+      }
+    });
+  }, { threshold: 0.45 });
+  document.querySelectorAll('[data-guide]').forEach(el => io.observe(el));
+}
+
+document.querySelectorAll('[data-pick-service]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const svc = btn.dataset.pickService;
+    document.getElementById('svcSelect').value = svc;
+    guideMenu.classList.remove('open');
+    const form = document.getElementById('contactForm');
+    document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+    form.classList.add('highlight');
+    guideBubbleText.textContent = `Selected "${svc}". Fill in your details and hit Send!`;
+    bubbleMuted = false;
+    guideBubbleWrap.classList.remove('hidden');
+    setTimeout(() => form.classList.remove('highlight'), 2200);
+  });
+});
+
+document.getElementById('jumpContactBtn').addEventListener('click', () => {
+  guideMenu.classList.remove('open');
+  document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+});
+
+const summaryModal = document.getElementById('summaryModal');
+document.getElementById('openSummaryBtn').addEventListener('click', () => { guideMenu.classList.remove('open'); summaryModal.classList.add('open'); });
+document.getElementById('closeSummaryModal').addEventListener('click', () => summaryModal.classList.remove('open'));
+summaryModal.addEventListener('click', e => { if (e.target === summaryModal) summaryModal.classList.remove('open'); });
+document.getElementById('summaryToWork').addEventListener('click', () => { summaryModal.classList.remove('open'); document.getElementById('work').scrollIntoView({ behavior: 'smooth' }); });
+document.getElementById('summaryToContact').addEventListener('click', () => { summaryModal.classList.remove('open'); document.getElementById('contact').scrollIntoView({ behavior: 'smooth' }); });
+
+/* ===== 8. CONTACT FORM ===== */
+document.getElementById('contactForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const svc = document.getElementById('svcSelect').value;
+  const name = document.getElementById('inpName').value.trim();
+  const email = document.getElementById('inpEmail').value.trim();
+  const msg = document.getElementById('inpMsg').value.trim();
+  const text = `Hi Mahmoud, my name is ${name} (${email}). I need help with: ${svc}. Details: ${msg}`;
+  const status = document.getElementById('formStatus');
+  status.style.display = 'block';
+  status.innerHTML = `Ready to send! <a href="https://wa.me/qr/ZAJNCNO4USKLD1" target="_blank" style="color:var(--gold-light);text-decoration:underline;">Open WhatsApp</a> or <a href="mailto:mahmoudbasha@example.com?subject=${encodeURIComponent('Service Request: ' + svc)}&body=${encodeURIComponent(text)}" style="color:var(--gold-light);text-decoration:underline;">Send via Email</a>.`;
+  guideBubbleText.textContent = "Awesome! Your request is ready — you can also ping me on WhatsApp or LinkedIn.";
+});
