@@ -420,16 +420,37 @@ summaryModal.addEventListener('click', e => { if (e.target === summaryModal) sum
 document.getElementById('summaryToWork').addEventListener('click', () => { summaryModal.classList.remove('open'); document.getElementById('work').scrollIntoView({ behavior: 'smooth' }); });
 document.getElementById('summaryToContact').addEventListener('click', () => { summaryModal.classList.remove('open'); document.getElementById('contact').scrollIntoView({ behavior: 'smooth' }); });
 
-/* ===== 8. CONTACT FORM ===== */
-document.getElementById('contactForm').addEventListener('submit', e => {
+/* ===== 8. CONTACT FORM (FORMSUBMIT -> mahmoudbasha746@gmail.com) ===== */
+const contactForm = document.getElementById('contactForm');
+contactForm.addEventListener('submit', async e => {
   e.preventDefault();
-  const svc = document.getElementById('svcSelect').value;
-  const name = document.getElementById('inpName').value.trim();
-  const email = document.getElementById('inpEmail').value.trim();
-  const msg = document.getElementById('inpMsg').value.trim();
-  const text = `Hi Mahmoud, my name is ${name} (${email}). I need help with: ${svc}. Details: ${msg}`;
+  const btn = document.getElementById('submitBtn');
   const status = document.getElementById('formStatus');
-  status.style.display = 'block';
-  status.innerHTML = `Ready to send! <a href="https://wa.me/qr/ZAJNCNO4USKLD1" target="_blank" style="color:var(--gold-light);text-decoration:underline;">Open WhatsApp</a> or <a href="mailto:mahmoudbasha@example.com?subject=${encodeURIComponent('Service Request: ' + svc)}&body=${encodeURIComponent(text)}" style="color:var(--gold-light);text-decoration:underline;">Send via Email</a>.`;
-  guideBubbleText.textContent = "Awesome! Your request is ready — you can also ping me on WhatsApp or LinkedIn.";
+  const formData = new FormData(contactForm);
+
+  btn.disabled = true;
+  btn.textContent = 'Sending...';
+  status.style.display = 'none';
+
+  try {
+    const res = await fetch('https://formsubmit.co/ajax/mahmoudbasha746@gmail.com', {
+      method: 'POST',
+      headers: { 'Accept': 'application/json' },
+      body: formData
+    });
+    if (res.ok) {
+      status.style.display = 'block';
+      status.style.color = 'var(--teal)';
+      status.textContent = '✓ Request sent successfully! I will reply to your email shortly.';
+      guideBubbleText.textContent = 'Done! Your request just landed in Mahmoud\'s inbox.';
+      contactForm.reset();
+    } else {
+      contactForm.submit();
+    }
+  } catch (err) {
+    contactForm.submit();
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Send Request →';
+  }
 });

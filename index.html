@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 
@@ -441,10 +441,13 @@
           </div>
         </div>
 
-        <form class="glass contact-form" id="contactForm" data-guide="Fill in your project details here — you can send directly via WhatsApp or Email.">
+        <form class="glass contact-form" id="contactForm" method="POST" action="https://formsubmit.co/mahmoudbasha746@gmail.com" data-guide="Fill in your project details here — your request goes straight to my email.">
+          <input type="hidden" name="_captcha" value="false">
+          <input type="hidden" name="_subject" value="New service request from your portfolio">
+          <input type="hidden" name="_template" value="table">
           <div class="field">
             <label for="svcSelect">What do you need?</label>
-            <select id="svcSelect" required>
+            <select id="svcSelect" name="service" required>
               <option value="Power BI Models & Reports">Power BI Models & Reports</option>
               <option value="KPI Frameworks & Tracking">KPI Frameworks & Tracking</option>
               <option value="Sales Analysis & Forecasting">Sales Analysis & Forecasting</option>
@@ -452,10 +455,10 @@
               <option value="Custom Data Consultation">Custom Data Consultation</option>
             </select>
           </div>
-          <div class="field"><label for="inpName">Your Name</label><input id="inpName" type="text" placeholder="e.g. Ahmed Hassan" required></div>
-          <div class="field"><label for="inpEmail">Email</label><input id="inpEmail" type="email" placeholder="name@company.com" required></div>
-          <div class="field"><label for="inpMsg">Tell me about your data challenge</label><textarea id="inpMsg" rows="4" placeholder="Brief overview of your goals, tools, or timeline..." required></textarea></div>
-          <button type="submit" class="btn btn-gold" style="width:100%;">Send Request →</button>
+          <div class="field"><label for="inpName">Your Name</label><input id="inpName" name="name" type="text" placeholder="e.g. Ahmed Hassan" required autocomplete="name"></div>
+          <div class="field"><label for="inpEmail">Email</label><input id="inpEmail" name="email" type="email" placeholder="name@company.com" required autocomplete="email"></div>
+          <div class="field"><label for="inpMsg">Tell me about your data challenge</label><textarea id="inpMsg" name="message" rows="4" placeholder="Brief overview of your goals, tools, or timeline..." required></textarea></div>
+          <button type="submit" class="btn btn-gold" id="submitBtn" style="width:100%;">Send Request →</button>
           <div class="form-status" id="formStatus"></div>
         </form>
       </div>
@@ -586,6 +589,6 @@
   </div>
 </div>
 
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>
