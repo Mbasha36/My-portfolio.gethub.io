@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 
@@ -168,52 +168,64 @@
 
       <!-- ===== INTERACTIVE DATA ANALYST LAB ===== -->
       <div class="glass lab-card" data-guide="Try my Interactive Data Analyst Lab! Adjust the What-If Forecast sliders or inspect my DAX & SQL code.">
-        <div class="lab-header">
-          <div>
-            <span class="section-label" style="margin-bottom:4px;">Interactive Data Analyst Lab</span>
-            <h2 style="margin:0;font-family:var(--font-display);font-size:1.38rem;">Live Forecast, DAX & SQL Telemetry</h2>
+        <div class="lab-topbar">
+          <div class="lab-dots" aria-hidden="true">
+            <span class="ld-rose"></span>
+            <span class="ld-gold"></span>
+            <span class="ld-teal"></span>
           </div>
-          <div class="lab-tabs">
-            <button class="lab-tab active" data-tab="sim">What-If Forecast</button>
-            <button class="lab-tab" data-tab="dax">DAX Engine</button>
-            <button class="lab-tab" data-tab="sql">SQL Pipeline</button>
-          </div>
+          <div class="lab-title-mono">INTERACTIVE DATA ANALYST LAB</div>
+        </div>
+
+        <div class="lab-tabs-pill" role="tablist">
+          <button class="lab-tab active" data-tab="sim" role="tab">What-If<br>Forecast</button>
+          <button class="lab-tab" data-tab="dax" role="tab">DAX<br>Engine</button>
+          <button class="lab-tab" data-tab="sql" role="tab">SQL<br>Pipeline</button>
         </div>
 
         <div class="lab-panel active" id="tab-sim">
-          <div class="sim-grid">
-            <div class="sim-controls">
-              <div class="slider-group">
-                <label><span>Monthly Revenue Growth</span><strong id="lblGrowth" style="color:var(--gold-light)">+14%</strong></label>
-                <input type="range" id="rngGrowth" min="-10" max="40" value="14">
+          <div class="sim-kpis">
+            <div class="sim-kpi">
+              <small>Proj.<br>Revenue</small>
+              <strong id="kpiRev" style="color:#FFFFFF;">$894K</strong>
+            </div>
+            <div class="sim-kpi">
+              <small>Net<br>Margin</small>
+              <strong id="kpiMargin" style="color:var(--teal);">28.0%</strong>
+            </div>
+            <div class="sim-kpi">
+              <small>vs.<br>Target</small>
+              <strong id="kpiTarget" style="color:var(--gold-light);">+19.5%</strong>
+            </div>
+          </div>
+
+          <div class="sim-sliders-stack">
+            <div class="slider-card">
+              <div class="slider-card-head">
+                <span>Growth Acceleration</span>
+                <span class="slider-pill pill-gold" id="lblGrowth">+22%</span>
               </div>
-              <div class="slider-group">
-                <label><span>Collection Efficiency</span><strong id="lblCollect" style="color:var(--teal)">95%</strong></label>
-                <input type="range" id="rngCollect" min="70" max="100" value="95">
-              </div>
-              <div class="slider-group">
-                <label><span>Operating Cost Ratio (OPEX)</span><strong id="lblOpex" style="color:var(--blue)">26%</strong></label>
-                <input type="range" id="rngOpex" min="15" max="45" value="26">
-              </div>
+              <input type="range" class="glow-range" id="rngGrowth" min="-10" max="45" value="22">
             </div>
 
-            <div>
-              <div class="sim-kpis">
-                <div class="sim-kpi"><small>Projected Annual Rev</small><strong id="kpiRev">470.6M</strong></div>
-                <div class="sim-kpi"><small>Expected Cash-In</small><strong id="kpiCash" style="color:var(--teal)">447.1M</strong></div>
-                <div class="sim-kpi"><small>Net Profit Margin</small><strong id="kpiMargin" style="color:var(--blue)">34.8%</strong></div>
+            <div class="slider-card">
+              <div class="slider-card-head">
+                <span>Target Operating Margin</span>
+                <span class="slider-pill pill-teal" id="lblMargin">28%</span>
               </div>
-              <div class="chart-box">
-                <div class="chart-telemetry" id="chartTelemetry">Dec: 46.8M EGP</div>
-                <svg id="simChart" viewBox="0 0 520 148" style="width:100%;height:auto;"></svg>
-                <div class="chart-meta">
-                  <span>Tap or hover chart for monthly telemetry</span>
-                  <span style="display:flex;gap:14px;">
-                    <span><span style="color:var(--gold-light);">—</span> Forecast</span>
-                    <span><span style="color:var(--teal);">--</span> Target</span>
-                  </span>
-                </div>
-              </div>
+              <input type="range" class="glow-range" id="rngMargin" min="12" max="48" value="28">
+            </div>
+          </div>
+
+          <div class="chart-box">
+            <div class="chart-telemetry" id="chartTelemetry">Dec: $94.2K</div>
+            <svg id="simChart" viewBox="0 0 520 148" style="width:100%;height:auto;"></svg>
+            <div class="chart-meta">
+              <span>Tap or hover chart for monthly telemetry</span>
+              <span style="display:flex;gap:14px;">
+                <span><span style="color:var(--gold-light);">—</span> Forecast</span>
+                <span><span style="color:var(--teal);">--</span> Target</span>
+              </span>
             </div>
           </div>
         </div>
@@ -339,13 +351,12 @@
           <p class="section-sub" style="margin-bottom:0;">Auto-rotates every 3 seconds. Hover to pause, swipe or use arrows, and click any slide for fullscreen.</p>
         </div>
         <div class="carousel-controls">
-          <button class="blur-toggle active" id="privacyBtn">Client Blur: ON</button>
           <button class="icon-btn" id="prevSlide" aria-label="Previous">‹</button>
           <button class="icon-btn" id="nextSlide" aria-label="Next">›</button>
         </div>
       </div>
 
-      <div class="stage-wrap" id="carouselStage" data-guide="Swipe or click any dashboard! All numbers stay crisp while confidential client names can be toggled."></div>
+      <div class="stage-wrap" id="carouselStage" data-guide="Swipe or click any dashboard! All numbers stay crisp while confidential client names are permanently hidden."></div>
 
       <div class="glass slide-info-card" id="slideInfoCard">
         <div class="slide-info-text">
@@ -575,6 +586,6 @@
   </div>
 </div>
 
-<script src="app.js?v=5"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

@@ -61,30 +61,28 @@ document.querySelectorAll('.lab-tab').forEach(btn => {
 });
 
 const rngGrowth = document.getElementById('rngGrowth');
-const rngCollect = document.getElementById('rngCollect');
-const rngOpex = document.getElementById('rngOpex');
+const rngMargin = document.getElementById('rngMargin');
 const telemetryEl = document.getElementById('chartTelemetry');
 
 function updateSim() {
   const g = parseInt(rngGrowth.value, 10);
-  const c = parseInt(rngCollect.value, 10);
-  const o = parseInt(rngOpex.value, 10);
+  const m = parseInt(rngMargin.value, 10);
 
   document.getElementById('lblGrowth').textContent = (g >= 0 ? '+' : '') + g + '%';
-  document.getElementById('lblCollect').textContent = c + '%';
-  document.getElementById('lblOpex').textContent = o + '%';
+  document.getElementById('lblMargin').textContent = m + '%';
 
-  const rev = 412.8 * (1 + g / 100);
-  const cash = rev * (c / 100);
-  const margin = Math.max(8, 62 - o - (100 - c) * 0.25);
+  const baseRev = 733; // $733K base -> at +22% = $894K
+  const rev = Math.round(baseRev * (1 + g / 100));
+  const targetRev = 748;
+  const vsTarget = (((rev - targetRev) / targetRev) * 100);
 
-  document.getElementById('kpiRev').textContent = rev.toFixed(1) + 'M';
-  document.getElementById('kpiCash').textContent = cash.toFixed(1) + 'M';
-  document.getElementById('kpiMargin').textContent = margin.toFixed(1) + '%';
+  document.getElementById('kpiRev').textContent = '$' + rev + 'K';
+  document.getElementById('kpiMargin').textContent = m.toFixed(1) + '%';
+  document.getElementById('kpiTarget').textContent = (vsTarget >= 0 ? '+' : '') + vsTarget.toFixed(1) + '%';
 
   const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  const pts = months.map((_, i) => Math.max(18, Math.min(125, 42 * (1 + Math.sin(i * 0.55) * 0.14 + (i * (g / 100) / 11)))));
-  const tgt = months.map((_, i) => Math.max(18, Math.min(125, 38 * (1 + i * 0.045))));
+  const pts = months.map((_, i) => Math.max(18, Math.min(125, 40 * (1 + Math.sin(i * 0.6) * 0.12 + (i * (g / 100) / 10)))));
+  const tgt = months.map((_, i) => Math.max(18, Math.min(125, 36 * (1 + i * 0.042))));
   const maxV = Math.max(...pts, ...tgt, 90);
   const coords = pts.map((v, i) => `${24 + i * 43},${124 - (v / maxV) * 90}`);
   const tCoords = tgt.map((v, i) => `${24 + i * 43},${124 - (v / maxV) * 90}`);
@@ -101,10 +99,10 @@ function updateSim() {
     <path d="M${tCoords.join(' L')}" fill="none" stroke="#2DD4BF" stroke-width="1.6" stroke-dasharray="4 4" opacity="0.72"/>
     <path d="M${coords.join(' L')}" fill="none" stroke="#F7DC94" stroke-width="2.8" stroke-linecap="round"/>
     ${pts.map((v, i) => {
-      const mVal = ((rev / 12) * (v / 52)).toFixed(1);
+      const mVal = ((rev / 12) * (v / 50)).toFixed(1);
       const x = 24 + i * 43;
       const y = 124 - (v / maxV) * 90;
-      return `<g class="sim-pt" data-m="${months[i]}" data-v="${mVal}M" style="cursor:pointer;">
+      return `<g class="sim-pt" data-m="${months[i]}" data-v="$${mVal}K" style="cursor:pointer;">
         <circle cx="${x}" cy="${y}" r="12" fill="transparent"/>
         <circle cx="${x}" cy="${y}" r="3.6" fill="#F7DC94" stroke="#05080F" stroke-width="1.2"/>
         <text x="${x}" y="141" text-anchor="middle" fill="#8B97AE" font-size="9" font-family="JetBrains Mono">${months[i]}</text>
@@ -114,14 +112,14 @@ function updateSim() {
 
   svg.querySelectorAll('.sim-pt').forEach(pt => {
     const show = () => {
-      if (telemetryEl) telemetryEl.textContent = `${pt.dataset.m}: ${pt.dataset.v} EGP`;
+      if (telemetryEl) telemetryEl.textContent = `${pt.dataset.m}: ${pt.dataset.v}`;
     };
     pt.addEventListener('mouseenter', show);
     pt.addEventListener('click', show);
   });
 }
 
-[rngGrowth, rngCollect, rngOpex].forEach(el => el.addEventListener('input', updateSim));
+[rngGrowth, rngMargin].forEach(el => el.addEventListener('input', updateSim));
 updateSim();
 
 document.querySelectorAll('.copy-btn').forEach(btn => {
@@ -225,7 +223,7 @@ function makeGenericFallback(p) {
 
 const PROJECTS = [
   { title: "Executive Radar — Contracts & Clients 2026", tool: "Power BI · DAX · Arabic Executive UI", desc: "CEO radar monitoring 362 total projects, 464.29M total contract value, 27.62M AR receivables, 21 execution-without-contract alerts, and account manager risk scoring.", img: "555726.jpg", masks: [{ left: "4%", top: "30%", width: "8%", height: "25%" }, { left: "11%", top: "64%", width: "26%", height: "31%" }] },
-  { title: "Executive Client & Financial Command Center", tool: "Power BI · Financial Modeling", desc: "Command center tracking 462.4M EGP total contract sales, 94.7% collection rate, -24.3M payable accounts, -3.5M bad-debt exposure, and top 25 client concentration matrix.", img: "555727.jpg", masks: [{ left: "4%", top: "69%", width: "10%", height: "23%" }] },
+  { title: "Executive Client & Financial Command Center", tool: "Power BI · Financial Modeling", desc: "Command center tracking 462.4M EGP total contract sales, 94.7% collection rate, -24.3M payable accounts, -3.5M bad-debt exposure, and top 25 client concentration matrix.", img: "555727.jpg", masks: [{ left: "4%", top: "69%", width: "11%", height: "23%" }, { left: "6%", top: "33%", width: "51%", height: "25%" }] },
   { title: "Home Decor — Sales & Payment Analytics", tool: "Power BI · Interactive Slicers", desc: "Retail profitability dashboard analyzing 37K total profit across 500 orders and 17 categories, highlighting COD (43.74%) vs UPI (20.61%) payment share and top cities.", img: "Screenshot_20240308_222848.png" },
   { title: "Vrinda Clothing Studio — Profit & Orders", tool: "Power BI · E-Commerce Analytics", desc: "Full e-commerce performance tracker covering 20M profit, 28.47K orders, 690.61 average profit per unit, gender split, size breakdown, and channel attribution.", img: "Screenshot (9).png" },
   { title: "X Company — National Sales & COGS Dashboard", tool: "Excel · Power Pivot · Maps", desc: "Comprehensive sales overview tracking 2.29M total sales, 2.15M COGS, 9,994 orders, 793 customers, geographic state mapping, and multi-year trends.", img: "Screenshot_20240308_222923.png" },
@@ -307,12 +305,7 @@ stage.addEventListener('touchend', e => {
   if (Math.abs(dx) > 40) goToSlide(activeIdx + (dx < 0 ? 1 : -1)); else restartAuto();
 }, { passive: true });
 
-const privacyBtn = document.getElementById('privacyBtn');
-privacyBtn.addEventListener('click', () => {
-  const off = document.body.classList.toggle('no-privacy-blur');
-  privacyBtn.classList.toggle('active', !off);
-  privacyBtn.textContent = off ? 'Client Blur: OFF' : 'Client Blur: ON';
-});
+
 
 const fsModal = document.getElementById('fsModal');
 function openFullscreen(i) {
@@ -322,10 +315,21 @@ function openFullscreen(i) {
   document.getElementById('fsDesc').textContent = p.desc;
   const media = document.getElementById('fsMedia'); media.innerHTML = '';
   if (p.img) {
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'position:relative;width:100%;height:100%;overflow:hidden;background:#090C12;';
     const img = document.createElement('img');
-    img.style.cssText = 'width:100%;height:100%;object-fit:contain;background:#090C12;';
+    img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;';
     attachSmartImage(img, p.img, () => { media.innerHTML = makeGenericFallback(p); scaleAllPBI(); });
-    media.appendChild(img);
+    wrap.appendChild(img);
+    if (p.masks) {
+      p.masks.forEach(m => {
+        const mask = document.createElement('div');
+        mask.className = 'privacy-mask';
+        Object.assign(mask.style, m);
+        wrap.appendChild(mask);
+      });
+    }
+    media.appendChild(wrap);
   } else if (p.native) media.innerHTML = p.native();
   fsModal.classList.add('open'); clearInterval(autoTimer); setTimeout(scaleAllPBI, 40);
 }
