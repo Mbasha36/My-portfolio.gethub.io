@@ -1,3 +1,4 @@
+/* v11 */
 /* ==========================================================================
    Mahmoud Basha | Lead Data Analyst — Interactive App Logic
    ========================================================================== */
@@ -339,28 +340,359 @@ fsModal.addEventListener('click', e => { if (e.target === fsModal) { fsModal.cla
 
 buildCarousel(); restartAuto();
 
-/* ===== 7. CARTOON AVATAR GUIDE (POINTING ARM + SCROLL AWARE + MENU) ===== */
+/* ===== 7. INTERACTIVE RULE-BASED AVATAR CHAT ASSISTANT (EN / AR) ===== */
 const guideBubbleWrap = document.getElementById('guideBubbleWrap');
 const guideBubbleText = document.getElementById('guideBubbleText');
 const guideBubbleClose = document.getElementById('guideBubbleClose');
-const guideMenu = document.getElementById('guideMenu');
 const guideOrbBtn = document.getElementById('guideOrbBtn');
 const avatarArm = document.getElementById('avatar-arm');
 
+const chatPanel = document.getElementById('chatPanel');
+const chatMessages = document.getElementById('chatMessages');
+const chatChips = document.getElementById('chatChips');
+const chatForm = document.getElementById('chatForm');
+const chatInput = document.getElementById('chatInput');
+const chatLangBtn = document.getElementById('chatLangBtn');
+const chatCloseBtn = document.getElementById('chatCloseBtn');
+const chatVoiceBtn = document.getElementById('chatVoiceBtn');
+
+let chatLang = 'en'; // Default English, toggleable to Arabic
 let bubbleMuted = false;
-guideBubbleClose.addEventListener('click', (e) => {
+let chatInitialized = false;
+
+const CHAT_DATA = {
+  en: {
+    title: "Mahmoud's Assistant",
+    sub: "Instant Portfolio Guide",
+    langBtn: "عربي",
+    placeholder: "Ask about skills, pricing, CV...",
+    cvBtn: "📄 CV",
+    summaryBtn: "📋 Summary",
+    contactBtn: "✉️ Contact",
+    intro: "Hi! I'm Mahmoud Basha's portfolio guide. I'm a Lead Data Analyst at PlanSee (Cairo) specializing in Power BI, DAX, SQL, Excel & Python. Pick a quick question below or type your own!",
+    voiceIntro: "Good day. Analytics interface online. Welcome to Mahmoud Basha's executive portfolio. Mahmoud is a Lead Data Analyst specializing in Power BI, DAX, SQL, and automated reporting systems. All dashboards are ready for inspection. How may I assist you?",
+    chips: [
+      { label: "Experience & Role", q: "What is your experience?" },
+      { label: "Skills & Tools", q: "What tools and skills do you use?" },
+      { label: "Pricing & Timeline", q: "How much does a project cost and how long does it take?" },
+      { label: "Availability", q: "Are you open to opportunities?" },
+      { label: "Download CV", q: "Can I download your CV?" }
+    ],
+    fallback: "I can answer questions about Mahmoud's experience, skills, dashboards, pricing, availability, or CV. For a custom question, <a href='#contact' onclick='closeChatToContact()'>send a message directly here</a>."
+  },
+  ar: {
+    title: "مساعد محمود باشا",
+    sub: "دليل البورتفوليو التفاعلي",
+    langBtn: "EN",
+    placeholder: "اسأل عن الخبرات، الأسعار، الـ CV...",
+    cvBtn: "📄 الـ CV",
+    summaryBtn: "📋 ملخص",
+    contactBtn: "✉️ تواصل",
+    intro: "أهلاً بك! أنا المساعد التفاعلي لبورتفوليو محمود باشا (Lead Data Analyst في PlanSee). اختر سؤالاً سريعاً من الأسفل أو اكتب سؤالك عن الخبرات، الأدوات، الأسعار أو تحميل الـ CV.",
+    voiceIntro: "أهلاً بك. تم تفعيل نظام المساعد الذكي لبورتفوليو محمود باشا، قائد فريق تحليل البيانات. جميع لوحات التحكم جاهزة للاستعراض. كيف يمكنني مساعدتك اليوم؟",
+    chips: [
+      { label: "الخبرات والعمل", q: "ايه خبراتك السابقة؟" },
+      { label: "الأدوات والمهارات", q: "ايه الأدوات اللي بتشتغل بيها؟" },
+      { label: "الأسعار والمدة", q: "الأسعار والمدة بتتحدد إزاي؟" },
+      { label: "متاح للشغل؟", q: "هل متاح لفرص عمل؟" },
+      { label: "تحميل الـ CV", q: "ممكن أحمل الـ CV؟" }
+    ],
+    fallback: "أقدر أجاوبك عن خبرات محمود، المهارات، الداشبوردات، الأسعار، التفرغ، أو تحميل الـ CV. لو عندك سؤال محدد، <a href='#contact' onclick='closeChatToContact()'>ابعت رسالة مباشرة من هنا</a>."
+  }
+};
+
+const KB_RULES = [
+  {
+    keys: ['experience', 'work', 'job', 'plansee', 'emprator', 'elemprator', 'instructor', 'data chart', 'history', 'career', 'خبرة', 'خبرات', 'شغل', 'عمل', 'شركة', 'شركات', 'وظيفة'],
+    en: "<strong>Experience:</strong><br>• <strong>Lead Data Analyst</strong> at PLANSEE (Jan 2026 – Present), promoted from Senior Data Analyst (Mar–Dec 2025).<br>• <strong>Data Analyst Instructor</strong> at Data Chart (Feb 2024 – Present) teaching SQL, Excel, Power BI & Statistics.<br>• <strong>Data Analyst</strong> at ELEMPRATOR (Dec 2023 – Jan 2025) in Sales Analytics & Forecasting.",
+    ar: "<strong>الخبرات العملية:</strong><br>• <strong>Lead Data Analyst</strong> في شركة PLANSEE (يناير 2026 – حتى الآن)، بعد ترقيته من Senior Data Analyst (مارس – ديسمبر 2025).<br>• <strong>محاضر تحليل بيانات</strong> في Data Chart (فبراير 2024 – حتى الآن) لتدريس SQL و Excel و Power BI والإحصاء.<br>• <strong>Data Analyst</strong> في شركة ELEMPRATOR (ديسمبر 2023 – يناير 2025) لتحليل المبيعات والتنبؤ."
+  },
+  {
+    keys: ['skill', 'tool', 'tech', 'stack', 'power bi', 'dax', 'sql', 'python', 'excel', 'sheets', 'مهارة', 'مهارات', 'أدوات', 'ادوات', 'برامج', 'باور بي اي'],
+    en: "<strong>Core Stack:</strong> Power BI, DAX, Power Query, SQL, Excel, Google Sheets (Apps Script), and Python — plus Data Modeling, KPI Design, Performance Management, and Team Leadership.",
+    ar: "<strong>الأدوات والمهارات الأساسية:</strong> Power BI و DAX و Power Query و SQL و Excel و Google Sheets (Apps Script) و Python، بالإضافة إلى Data Modeling وتصميم الـ KPIs وإدارة الأداء وقيادة فرق التحليل."
+  },
+  {
+    keys: ['price', 'cost', 'rate', 'budget', 'hour', 'time', 'timeline', 'long', 'duration', 'how much', 'سعر', 'اسعار', 'أسعار', 'بكام', 'تكلفة', 'مدة', 'وقت', 'ساعة', 'ساعات', 'مشروع'],
+    en: "<strong>Pricing & Timeline:</strong> Both pricing and delivery time are determined based on your specific request and scope. Work can be structured <strong>per project or hourly</strong>, agreed upon transparently before starting. <a href='#contact' onclick='closeChatToContact()'>Send your project details here →</a>",
+    ar: "<strong>الأسعار ومدة التنفيذ:</strong> يتم تحديد السعر والمدة بناءً على تفاصيل الطلب وحجم البيانات. الشغل بيكون إما <strong>بالمشروع أو بعدد الساعات</strong> ويتم الاتفاق عليها بوضوح قبل البدء. <a href='#contact' onclick='closeChatToContact()'>ابعت تفاصيل مشروعك من هنا ←</a>"
+  },
+  {
+    keys: ['available', 'hire', 'open', 'opportunity', 'freelance', 'full-time', 'full time', 'remote', 'متاح', 'فرصة', 'فرص', 'فريلانس', 'توظيف'],
+    en: "<strong>Availability:</strong> Yes! Mahmoud is <strong>open to any opportunity</strong> — including Full-time roles, Remote positions, Consulting, and Freelance projects. <a href='#contact' onclick='closeChatToContact()'>Let's connect →</a>",
+    ar: "<strong>التفرغ والفرص:</strong> نعم، محمود <strong>متاح لأي فرصة عمل مناسبة</strong> سواء دوام كامل (Full-time)، عمل عن بُعد (Remote)، استشارات، أو مشاريع Freelance. <a href='#contact' onclick='closeChatToContact()'>تواصل معي من هنا ←</a>"
+  },
+  {
+    keys: ['cv', 'resume', 'pdf', 'download', 'سيرة', 'ذاتية', 'تحميل', 'سي في'],
+    en: "You can download Mahmoud's latest CV directly here: <a href='Mahmoud Basha.pdf' download='Mahmoud Basha - CV.pdf'><strong>Download Mahmoud Basha CV (PDF) ↓</strong></a>",
+    ar: "تقدر تحمل أحدث نسخة من الـ CV مباشرة من هنا: <a href='Mahmoud Basha.pdf' download='Mahmoud Basha - CV.pdf'><strong>تحميل CV محمود باشا (PDF) ↓</strong></a>"
+  },
+  {
+    keys: ['education', 'university', 'degree', 'college', 'tanta', 'certificate', 'course', 'تعليم', 'جامعة', 'طنطا', 'شهادة', 'شهادات', 'كورسات'],
+    en: "<strong>Education & Certs:</strong> BSc in <strong>Statistics</strong>, Faculty of Science, Tanta University (2018–2022). Certified by <strong>CISCO</strong> (Data Analysis), <strong>Stanford Online</strong> (Machine Learning), <strong>IBM</strong> (Data Analysis), and <strong>ITIDA</strong>.",
+    ar: "<strong>التعليم والشهادات:</strong> بكالوريوس علوم – <strong>قسم الإحصاء</strong>، جامعة طنطا (2018–2022). حاصل على شهادات معتمدة من <strong>CISCO</strong> و <strong>Stanford Online</strong> (Machine Learning) و <strong>IBM</strong> و <strong>ITIDA</strong>."
+  },
+  {
+    keys: ['contact', 'email', 'phone', 'whatsapp', 'linkedin', 'reach', 'call', 'تواصل', 'ايميل', 'إيميل', 'رقم', 'واتساب', 'لينكد'],
+    en: "<strong>Contact Mahmoud:</strong><br>• Email: <a href='mailto:Mahmoudbasha746@gmail.com'>Mahmoudbasha746@gmail.com</a><br>• Phone / WhatsApp: <a href='https://wa.me/qr/ZAJNCNO4USKLD1' target='_blank'>+20 102 134 3697</a><br>• Or use the <a href='#contact' onclick='closeChatToContact()'>Contact Form</a> directly.",
+    ar: "<strong>بيانات التواصل:</strong><br>• الإيميل: <a href='mailto:Mahmoudbasha746@gmail.com'>Mahmoudbasha746@gmail.com</a><br>• الهاتف / واتساب: <a href='https://wa.me/qr/ZAJNCNO4USKLD1' target='_blank'>+20 102 134 3697</a><br>• أو من خلال <a href='#contact' onclick='closeChatToContact()'>فورم التواصل المباشر</a>."
+  },
+  {
+    keys: ['dashboard', 'project', 'portfolio', 'sample', 'داشبورد', 'مشاريع', 'بروجيكت', 'أعمال', 'اعمال'],
+    en: "Mahmoud has built executive Power BI radars (464M+ contracts & AR tracking), Meta/TikTok ROAS dashboards, inventory movement systems, and automated Sheets tools. <a href='#work' onclick='closeChatToWork()'>Jump to Dashboards →</a>",
+    ar: "محمود صمّم لوحات تحكم تنفيذية بـ Power BI (متابعة عقود بـ 464M ومديونيات)، تحليلات تسويق Meta/TikTok، تصنيف مخزون، وأنظمة أتمتة. <a href='#work' onclick='closeChatToWork()'>شاهد المشاريع الآن ←</a>"
+  },
+  {
+    keys: ['hi', 'hello', 'hey', 'salam', 'اهلا', 'أهلا', 'سلام', 'ازيك', 'مرحبا'],
+    en: "Hello! 👋 How can I help you explore Mahmoud Basha's portfolio today?",
+    ar: "أهلاً بك! 👋 إزاي أقدر أساعدك النهاردة في بورتفوليو محمود باشا؟"
+  }
+];
+
+function closeChatToContact() {
+  chatPanel.classList.remove('open');
+  const form = document.getElementById('contactForm');
+  document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+  form.classList.add('highlight');
+  setTimeout(() => form.classList.remove('highlight'), 2000);
+}
+window.closeChatToContact = closeChatToContact;
+
+function closeChatToWork() {
+  chatPanel.classList.remove('open');
+  document.getElementById('work').scrollIntoView({ behavior: 'smooth' });
+}
+window.closeChatToWork = closeChatToWork;
+
+function appendMsg(htmlContent, who = 'bot') {
+  const div = document.createElement('div');
+  div.className = `chat-msg ${who}`;
+  div.innerHTML = htmlContent;
+  chatMessages.appendChild(div);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function getBotReply(query) {
+  const q = query.toLowerCase();
+  const isArabicInput = /[\u0600-\u06FF]/.test(q);
+  const replyLang = isArabicInput ? 'ar' : chatLang;
+  for (const rule of KB_RULES) {
+    if (rule.keys.some(k => q.includes(k))) {
+      return rule[replyLang];
+    }
+  }
+  return CHAT_DATA[replyLang].fallback;
+}
+
+function handleUserQuestion(text) {
+  const trimmed = text.trim();
+  if (!trimmed) return;
+  appendMsg(trimmed.replace(/</g, '&lt;'), 'user');
+  const reply = getBotReply(trimmed);
+  setTimeout(() => appendMsg(reply, 'bot'), 260);
+}
+
+function renderChatUI(resetIntro = false) {
+  const d = CHAT_DATA[chatLang];
+  chatPanel.classList.toggle('rtl', chatLang === 'ar');
+  document.getElementById('chatTitle').textContent = d.title;
+  document.getElementById('chatSub').textContent = d.sub;
+  chatLangBtn.textContent = d.langBtn;
+  chatInput.placeholder = d.placeholder;
+  document.getElementById('chatCvBtn').textContent = d.cvBtn;
+  document.getElementById('openSummaryBtn').textContent = d.summaryBtn;
+  document.getElementById('jumpContactBtn').textContent = d.contactBtn;
+
+  chatChips.innerHTML = '';
+  d.chips.forEach(c => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chat-chip';
+    b.textContent = c.label;
+    b.addEventListener('click', () => handleUserQuestion(c.q));
+    chatChips.appendChild(b);
+  });
+
+  if (resetIntro) {
+    chatMessages.innerHTML = '';
+    appendMsg(d.intro, 'bot');
+  }
+}
+
+chatLangBtn.addEventListener('click', () => {
+  stopJarvisVoice();
+  chatLang = chatLang === 'en' ? 'ar' : 'en';
+  renderChatUI(true);
+});
+
+/* ===== JARVIS AUDIO ENGINE (HUD CHIME + MP3 PRIORITY + BRITISH MALE TTS) ===== */
+let audioCtx = null;
+let cachedVoices = [];
+let activeAudioEl = null;
+let isSpeaking = false;
+
+function loadVoices() {
+  if ('speechSynthesis' in window) {
+    cachedVoices = window.speechSynthesis.getVoices() || [];
+  }
+}
+loadVoices();
+if ('speechSynthesis' in window && window.speechSynthesis.onvoiceschanged !== undefined) {
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+// Synthesize crisp JARVIS-style sci-fi HUD activation chime via Web Audio API
+function playJarvisChime() {
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    if (!audioCtx) audioCtx = new AudioContextClass();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+
+    const now = audioCtx.currentTime;
+    const notes = [523.25, 659.25, 1046.5]; // C5 -> E5 -> C6 clean HUD triad
+    notes.forEach((freq, idx) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.065);
+      gain.gain.setValueAtTime(0.0001, now + idx * 0.065);
+      gain.gain.exponentialRampToValueAtTime(0.09, now + idx * 0.065 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.065 + 0.28);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + idx * 0.065);
+      osc.stop(now + idx * 0.065 + 0.3);
+    });
+  } catch (e) {}
+}
+
+function pickJarvisVoice(lang) {
+  if (!cachedVoices.length) loadVoices();
+  if (lang === 'ar') {
+    return cachedVoices.find(v => /ar/i.test(v.lang) && /male|maged|tarik|hamed/i.test(v.name))
+        || cachedVoices.find(v => /ar/i.test(v.lang))
+        || null;
+  }
+  // Prefer crisp British Male voices (closest system match to J.A.R.V.I.S.)
+  const preferred = [
+    v => /en-GB/i.test(v.lang) && /google uk english male|ryan|daniel|arthur|george|oliver|male/i.test(v.name),
+    v => /en-GB/i.test(v.lang),
+    v => /en/i.test(v.lang) && /male|david|mark|alex|daniel/i.test(v.name),
+    v => /en/i.test(v.lang)
+  ];
+  for (const test of preferred) {
+    const match = cachedVoices.find(test);
+    if (match) return match;
+  }
+  return null;
+}
+
+function setSpeakingUI(state) {
+  isSpeaking = state;
+  chatVoiceBtn.classList.toggle('speaking', state);
+  chatVoiceBtn.textContent = state ? '⏹ Stop' : '🔊 Voice';
+}
+
+function stopJarvisVoice() {
+  if (activeAudioEl) {
+    activeAudioEl.pause();
+    activeAudioEl.currentTime = 0;
+    activeAudioEl = null;
+  }
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+  }
+  setSpeakingUI(false);
+}
+
+function speakWithBrowserTTS(text, lang) {
+  if (!('speechSynthesis' in window)) {
+    appendMsg(lang === 'ar'
+      ? '⚠️ المتصفح الحالي لا يدعم نطق الصوت — افتح الموقع من Chrome أو Safari على GitHub.'
+      : '⚠️ Browser speech is blocked in this preview — it works live on Chrome/Safari via GitHub Pages.', 'bot');
+    setSpeakingUI(false);
+    return;
+  }
+  window.speechSynthesis.cancel();
+  if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+
+  const utter = new SpeechSynthesisUtterance(text);
+  const voice = pickJarvisVoice(lang);
+  if (voice) utter.voice = voice;
+  utter.lang = voice ? voice.lang : (lang === 'ar' ? 'ar-EG' : 'en-GB');
+  // JARVIS-like calm British cadence & deeper tone
+  utter.pitch = lang === 'ar' ? 0.92 : 0.86;
+  utter.rate = lang === 'ar' ? 0.98 : 0.95;
+  utter.volume = 1.0;
+
+  utter.onstart = () => setSpeakingUI(true);
+  utter.onend = () => setSpeakingUI(false);
+  utter.onerror = () => setSpeakingUI(false);
+
+  setSpeakingUI(true);
+  window.speechSynthesis.speak(utter);
+}
+
+function triggerJarvisVoice() {
+  if (isSpeaking) {
+    stopJarvisVoice();
+    return;
+  }
+  playJarvisChime();
+
+  // Priority 1: If user uploaded a custom AI JARVIS audio file (audio/jarvis-en.mp3 or audio/jarvis-ar.mp3), play it!
+  const customFile = chatLang === 'ar' ? 'audio/jarvis-ar.mp3' : 'audio/jarvis-en.mp3';
+  const audio = new Audio(customFile);
+  audio.volume = 1.0;
+  let fellBack = false;
+
+  const fallbackToTTS = () => {
+    if (fellBack) return;
+    fellBack = true;
+    activeAudioEl = null;
+    speakWithBrowserTTS(CHAT_DATA[chatLang].voiceIntro, chatLang);
+  };
+
+  audio.addEventListener('error', fallbackToTTS, { once: true });
+  audio.addEventListener('ended', () => {
+    activeAudioEl = null;
+    setSpeakingUI(false);
+  }, { once: true });
+
+  setSpeakingUI(true);
+  activeAudioEl = audio;
+  audio.play().catch(fallbackToTTS);
+}
+
+chatVoiceBtn.addEventListener('click', triggerJarvisVoice);
+
+chatForm.addEventListener('submit', e => {
+  e.preventDefault();
+  handleUserQuestion(chatInput.value);
+  chatInput.value = '';
+});
+
+guideBubbleClose.addEventListener('click', e => {
   e.stopPropagation();
   bubbleMuted = true;
   guideBubbleWrap.classList.add('hidden');
 });
 
+chatCloseBtn.addEventListener('click', () => {
+  stopJarvisVoice();
+  chatPanel.classList.remove('open');
+  if (!bubbleMuted) guideBubbleWrap.classList.remove('hidden');
+});
+
 guideOrbBtn.addEventListener('click', () => {
-  const isOpen = guideMenu.classList.toggle('open');
-  if (isOpen) {
-    guideBubbleWrap.classList.add('hidden');
-  } else if (!bubbleMuted) {
-    guideBubbleWrap.classList.remove('hidden');
+  if (!chatInitialized) {
+    renderChatUI(true);
+    chatInitialized = true;
   }
+  const isOpen = chatPanel.classList.toggle('open');
+  if (isOpen) guideBubbleWrap.classList.add('hidden');
+  else if (!bubbleMuted) guideBubbleWrap.classList.remove('hidden');
 });
 
 function pointArmToward(el) {
@@ -375,14 +707,13 @@ function pointArmToward(el) {
 document.querySelectorAll('[data-guide]').forEach(el => {
   el.addEventListener('mouseenter', () => {
     guideBubbleText.textContent = el.dataset.guide;
-    if (!bubbleMuted && !guideMenu.classList.contains('open')) guideBubbleWrap.classList.remove('hidden');
+    if (!bubbleMuted && !chatPanel.classList.contains('open')) guideBubbleWrap.classList.remove('hidden');
     pointArmToward(el);
   });
 });
 
-// Mobile & Scroll-aware Guide Updates
 if ('IntersectionObserver' in window) {
-  const io = new IntersectionObserver((entries) => {
+  const io = new IntersectionObserver(entries => {
     entries.forEach(entry => {
       if (entry.isIntersecting && entry.target.dataset.guide) {
         guideBubbleText.textContent = entry.target.dataset.guide;
@@ -393,28 +724,10 @@ if ('IntersectionObserver' in window) {
   document.querySelectorAll('[data-guide]').forEach(el => io.observe(el));
 }
 
-document.querySelectorAll('[data-pick-service]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    const svc = btn.dataset.pickService;
-    document.getElementById('svcSelect').value = svc;
-    guideMenu.classList.remove('open');
-    const form = document.getElementById('contactForm');
-    document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
-    form.classList.add('highlight');
-    guideBubbleText.textContent = `Selected "${svc}". Fill in your details and hit Send!`;
-    bubbleMuted = false;
-    guideBubbleWrap.classList.remove('hidden');
-    setTimeout(() => form.classList.remove('highlight'), 2200);
-  });
-});
-
-document.getElementById('jumpContactBtn').addEventListener('click', () => {
-  guideMenu.classList.remove('open');
-  document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
-});
+document.getElementById('jumpContactBtn').addEventListener('click', closeChatToContact);
 
 const summaryModal = document.getElementById('summaryModal');
-document.getElementById('openSummaryBtn').addEventListener('click', () => { guideMenu.classList.remove('open'); summaryModal.classList.add('open'); });
+document.getElementById('openSummaryBtn').addEventListener('click', () => { chatPanel.classList.remove('open'); summaryModal.classList.add('open'); });
 document.getElementById('closeSummaryModal').addEventListener('click', () => summaryModal.classList.remove('open'));
 summaryModal.addEventListener('click', e => { if (e.target === summaryModal) summaryModal.classList.remove('open'); });
 document.getElementById('summaryToWork').addEventListener('click', () => { summaryModal.classList.remove('open'); document.getElementById('work').scrollIntoView({ behavior: 'smooth' }); });
