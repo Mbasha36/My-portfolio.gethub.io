@@ -40,7 +40,12 @@ const CV_PROFILE = {
   ]
 };
 
+const CAL_LINK_SLUG = "mahmoud-basha-qrzioe/30min";
+const CAL_DIRECT_URL = "https://cal.com/mahmoud-basha-qrzioe/30min";
 const OWNER_ACCESS_KEY = "basha2000";
+// Paste your deployed Google Apps Script Web App URL below (from google-apps-script-Code.gs)
+// to save bookings/messages to Google Sheets, auto-create Google Calendar events, and send Gmail!
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxAGPRF-Z3ax7bF7hmTz_lblbsdfKGLaAAmWUmBW4IuqmEuxKuYwn4q2N0V0z1ABaM9/exec";
 const ALL_POSSIBLE_SLOTS = [
   "10:00 AM", "10:30 AM", "11:00 AM", "11:30 AM",
   "12:00 PM", "12:30 PM", "01:00 PM", "01:30 PM",
@@ -384,6 +389,7 @@ function openManagerModal() {
   if (picker) picker.value = mgrSelectedDate;
   renderManagerAllDays();
   renderManagerSpecificDate();
+  renderBookingsLog();
   openModal('#managerModal');
 }
 
@@ -1181,17 +1187,18 @@ function downloadIcsFile(icsText, dateKey) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function openBookingModal(preDate = null, preSlot = null) {
+function openBookingModal() {
   if (chatPanel) chatPanel.classList.remove('open');
-  if (typeof preDate === 'string' && preDate.includes('-')) {
-    selDate = preDate;
-    const [y, m] = preDate.split('-').map(Number);
-    cYear = y; cMonth = m - 1;
+  if (typeof window.Cal === 'function') {
+    try {
+      window.Cal("modal", {
+        calLink: CAL_LINK_SLUG,
+        config: { layout: "month_view", theme: "dark" }
+      });
+      return;
+    } catch (e) {}
   }
-  if (typeof preSlot === 'string' && preSlot) selSlot = preSlot;
-  if ($('#bkConfirmedBar')) $('#bkConfirmedBar').style.display = 'none';
-  openModal('#bookingModal');
-  renderCal(); renderSlots(); updateBkSummary();
+  window.open(CAL_DIRECT_URL, "_blank", "noopener,noreferrer");
 }
 window.openBookingModal = openBookingModal;
 
@@ -1336,19 +1343,30 @@ if ($('#bookingForm')) {
       'Name / Company': name,
       Email: email,
       Topic: topic
-    }, bkSubj, bkBody);
+    }, bkSubj, bkBody, {
+      type: 'booking',
+      dateKey: confirmedDate,
+      dateLabel: fmtDate(confirmedDate),
+      timeSlot: confirmedSlot,
+      name, email, topic,
+      source: 'Booking Calendar'
+    });
 
     // 5. Show confirmation status + optional .ics button
     const bar = $('#bkConfirmedBar'), msg = $('#bkConfirmedMsg');
     if (bar && msg) {
       if (mailRes.delivered) {
-        msg.innerHTML = siteLang === 'ar'
-          ? `✓ تم تسجيل الحجز يوم ${fmtDate(confirmedDate)} الساعة ${confirmedSlot} وإرسال إشعار الإيميل.`
-          : `✓ Reserved for ${fmtDate(confirmedDate)} at ${confirmedSlot} &amp; email dispatched.`;
+        msg.innerHTML = mailRes.via === 'google'
+          ? (siteLang === 'ar'
+            ? `✓ تم الحجز وإضافته إلى Google Calendar وإرسال الإيميل (${fmtDate(confirmedDate)} · ${confirmedSlot})!`
+            : `✓ Booked, added to Google Calendar &amp; emailed (${fmtDate(confirmedDate)} · ${confirmedSlot})!`)
+          : (siteLang === 'ar'
+            ? `✓ تم تسجيل الحجز (${fmtDate(confirmedDate)} · ${confirmedSlot}) وإرساله للإيميل.`
+            : `✓ Reserved (${fmtDate(confirmedDate)} · ${confirmedSlot}) &amp; sent to email.`);
       } else {
         msg.innerHTML = siteLang === 'ar'
-          ? `✓ تم تسجيل الحجز (${fmtDate(confirmedDate)} · ${confirmedSlot}) — <a href="${mailRes.mailtoHref}" style="text-decoration:underline;color:var(--gl);">إرسال عبر الإيميل ↗</a>`
-          : `✓ Reserved (${fmtDate(confirmedDate)} · ${confirmedSlot}) — <a href="${mailRes.mailtoHref}" style="text-decoration:underline;color:var(--gl);">Send via Email ↗</a>`;
+          ? `تم حفظ الميعاد محلياً (${fmtDate(confirmedDate)} · ${confirmedSlot}) — أرسل التأكيد الآن: <a href="${mailRes.mailtoHref}" style="text-decoration:underline;color:var(--gl);">إيميل ↗</a> · <a href="${mailRes.waHref}" target="_blank" rel="noopener" style="text-decoration:underline;color:var(--teal);">واتساب ↗</a>`
+          : `Saved locally (${fmtDate(confirmedDate)} · ${confirmedSlot}) — send confirmation now: <a href="${mailRes.mailtoHref}" style="text-decoration:underline;color:var(--gl);">Email ↗</a> · <a href="${mailRes.waHref}" target="_blank" rel="noopener" style="text-decoration:underline;color:var(--teal);">WhatsApp ↗</a>`;
       }
       bar.style.display = 'flex';
     }
@@ -1396,23 +1414,73 @@ if ($('#clearBookingsLogBtn')) {
 }
 renderBookingsLog();
 
+// Sync live bookings from Google Sheet if APPS_SCRIPT_URL is configured
+async function syncLiveBookingsFromSheet() {
+  if (!APPS_SCRIPT_URL) return;
+  try {
+    const res = await fetch(APPS_SCRIPT_URL, { method: 'GET' });
+    const data = await res.json();
+    if (data && data.ok && data.bookedSlotsByDate) {
+      Object.entries(data.bookedSlotsByDate).forEach(([dk, slots]) => {
+        if (!sched.bookedSlotsByDate[dk]) sched.bookedSlotsByDate[dk] = [];
+        slots.forEach(s => {
+          if (!sched.bookedSlotsByDate[dk].includes(s)) sched.bookedSlotsByDate[dk].push(s);
+        });
+      });
+      saveSched();
+      renderCal();
+      renderSlots();
+    }
+  } catch (e) {}
+}
+setTimeout(syncLiveBookingsFromSheet, 600);
+
 function buildMailtoHref(subject, bodyText) {
   return `mailto:mahmoudbasha746@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
 }
 
-async function dispatchEmailHonest(payloadObj, mailtoSubject, mailtoBody) {
+function buildWhatsappHref(text) {
+  return `https://wa.me/201021343697?text=${encodeURIComponent(text)}`;
+}
+
+async function dispatchEmailHonest(payloadObj, mailtoSubject, mailtoBody, appsScriptPayload = null) {
+  const mailtoHref = buildMailtoHref(mailtoSubject, mailtoBody);
+  const waHref = buildWhatsappHref(mailtoSubject + "\n" + mailtoBody);
+
+  // 1. Primary: Google Apps Script (Google Sheet + Google Calendar + Gmail)
+  if (APPS_SCRIPT_URL && appsScriptPayload) {
+    try {
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(appsScriptPayload)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) {
+        return { delivered: true, via: 'google', mailtoHref, waHref };
+      }
+      if (data && data.conflict) {
+        return { delivered: false, conflict: true, mailtoHref, waHref };
+      }
+    } catch (e) {}
+  }
+
+  // 2. Fallback: Original FormSubmit FormData AJAX (no CORS preflight issues)
   try {
+    const fd = new FormData();
+    Object.entries(payloadObj).forEach(([k, v]) => fd.append(k, String(v)));
     const res = await fetch('https://formsubmit.co/ajax/mahmoudbasha746@gmail.com', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify(payloadObj)
+      headers: { 'Accept': 'application/json' },
+      body: fd
     });
     const data = await res.json().catch(() => ({}));
-    if (res.ok && String(data.success) !== 'false') {
-      return { delivered: true, mailtoHref: buildMailtoHref(mailtoSubject, mailtoBody) };
+    if (res.ok && String(data.success).toLowerCase() === 'true') {
+      return { delivered: true, via: 'formsubmit', mailtoHref, waHref };
     }
   } catch (e) {}
-  return { delivered: false, mailtoHref: buildMailtoHref(mailtoSubject, mailtoBody) };
+
+  return { delivered: false, via: 'none', mailtoHref, waHref };
 }
 
 /* ===== 9. GENERAL CONTACT EMAIL FORM ===== */
@@ -1440,20 +1508,23 @@ if ($('#contactForm')) {
       Name: name,
       Email: email,
       Message: message
-    }, subject, bodyText);
+    }, subject, bodyText, {
+      type: 'contact',
+      service, name, email, message
+    });
 
     stEl.style.display = 'block';
     if (result.delivered) {
       stEl.style.color = 'var(--teal)';
-      stEl.textContent = siteLang === 'ar'
-        ? '✓ تم الإرسال عبر FormSubmit إلى mahmoudbasha746@gmail.com (لو لم يصلك في الـ Inbox، راجع Spam أو فعّل رابط التفعيل الأول من FormSubmit).'
-        : '✓ Dispatched via FormSubmit to mahmoudbasha746@gmail.com (check Spam/activation link if first time).';
+      stEl.textContent = result.via === 'google'
+        ? (siteLang === 'ar' ? '✓ تم إرسال رسالتك وحفظها بنجاح! سأرد عليك قريباً.' : '✓ Message sent & logged! I will reply shortly.')
+        : (siteLang === 'ar' ? '✓ تم الإرسال إلى mahmoudbasha746@gmail.com عبر FormSubmit.' : '✓ Sent to mahmoudbasha746@gmail.com via FormSubmit.');
       $('#contactForm').reset();
     } else {
       stEl.style.color = 'var(--gl)';
       stEl.innerHTML = siteLang === 'ar'
-        ? `تعذر الاتصال المباشر بخدمة FormSubmit من هذه البيئة — <a href="${result.mailtoHref}" style="text-decoration:underline;color:var(--teal);">افتح الإيميل للإرسال المباشر ↗</a>`
-        : `Direct FormSubmit request was blocked here — <a href="${result.mailtoHref}" style="text-decoration:underline;color:var(--teal);">Send Directly via Email App ↗</a>`;
+        ? `لم يتم الإرسال التلقائي — ابعت رسالتك مباشرة من هنا: <a href="${result.mailtoHref}" style="text-decoration:underline;color:var(--teal);">إيميل ↗</a> · <a href="${result.waHref}" target="_blank" rel="noopener" style="text-decoration:underline;color:var(--gl);">واتساب ↗</a>`
+        : `Auto-send unavailable here — send directly via: <a href="${result.mailtoHref}" style="text-decoration:underline;color:var(--teal);">Email App ↗</a> · <a href="${result.waHref}" target="_blank" rel="noopener" style="text-decoration:underline;color:var(--gl);">WhatsApp ↗</a>`;
     }
 
     btn.disabled = false;
@@ -1595,25 +1666,43 @@ function getAiReply(raw) {
         dateKey
       };
 
-      const fd = new FormData();
-      fd.append('_captcha', 'false');
-      fd.append('_subject', `30-Min Call Confirmed (AI Chat): ${namePart} (${dateKey} ${slot})`);
-      fd.append('_template', 'table');
-      fd.append('Date', fmtDate(dateKey));
-      fd.append('Time Slot', `${slot} (Cairo Time, GMT+2)`);
-      fd.append('Name / Company', namePart);
-      fd.append('Email', email);
-      fd.append('Source', 'AI Portfolio Assistant');
-      fetch('https://formsubmit.co/ajax/mahmoudbasha746@gmail.com', {
-        method: 'POST',
-        headers: { 'Accept': 'application/json' },
-        body: fd,
-        keepalive: true
-      }).catch(() => {});
+      recordBookingLocally({
+        dateKey,
+        dateLabel: fmtDate(dateKey),
+        timeSlot: slot,
+        name: namePart,
+        email,
+        topic: '30-Min Consultation via AI Chat'
+      });
+
+      const aiSubj = `30-Min Call Booking (AI Chat): ${namePart} (${fmtDate(dateKey)} · ${slot})`;
+      const aiBody = `30-Min Consulting Call\nDate: ${fmtDate(dateKey)}\nTime: ${slot} (Cairo, GMT+2)\nName / Company: ${namePart}\nEmail: ${email}\nSource: AI Assistant`;
+      const mailtoLink = buildMailtoHref(aiSubj, aiBody);
+      const waLink = buildWhatsappHref(aiSubj + "\n" + aiBody);
+
+      dispatchEmailHonest({
+        _captcha: 'false',
+        _template: 'table',
+        _subject: aiSubj,
+        Date: fmtDate(dateKey),
+        'Time Slot': `${slot} (Cairo Time, GMT+2)`,
+        'Name / Company': namePart,
+        Email: email,
+        Source: 'AI Portfolio Assistant'
+      }, aiSubj, aiBody, {
+        type: 'booking',
+        dateKey,
+        dateLabel: fmtDate(dateKey),
+        timeSlot: slot,
+        name: namePart,
+        email,
+        topic: '30-Min Consultation via AI Chat',
+        source: 'AI Assistant'
+      });
 
       return lang === 'ar'
-        ? `✅ <strong>تم تأكيد حجزك بنجاح!</strong><br>• التاريخ: <strong>${fmtDate(dateKey)}</strong><br>• الساعة: <strong>${slot}</strong> (توقيت القاهرة)<br>• الاسم: ${namePart}<br><div class="chat-slot-picks"><button type="button" class="chat-slot-pick" onclick="downloadIcsFile(lastConfirmedIcs.content, '${dateKey}')">⬇ تحميل دعوة الكالندر (.ics)</button></div>`
-        : `✅ <strong>Booking Confirmed!</strong><br>• Date: <strong>${fmtDate(dateKey)}</strong><br>• Time: <strong>${slot}</strong> (Cairo, GMT+2)<br>• Name: ${namePart}<br><div class="chat-slot-picks"><button type="button" class="chat-slot-pick" onclick="downloadIcsFile(lastConfirmedIcs.content, '${dateKey}')">⬇ Download .ics Invite</button></div>`;
+        ? `✅ <strong>تم تسجيل حجزك!</strong><br>• التاريخ: <strong>${fmtDate(dateKey)}</strong><br>• الساعة: <strong>${slot}</strong> (توقيت القاهرة)<br>• الاسم: ${namePart}<br><div class="chat-slot-picks"><button type="button" class="chat-slot-pick" onclick="downloadIcsFile(lastConfirmedIcs.content, '${dateKey}')">⬇ دعوة (.ics)</button><a class="chat-slot-pick" href="${mailtoLink}" style="text-decoration:none;">✉ إيميل</a><a class="chat-slot-pick" href="${waLink}" target="_blank" rel="noopener" style="text-decoration:none;">💬 واتساب</a></div>`
+        : `✅ <strong>Booking Recorded!</strong><br>• Date: <strong>${fmtDate(dateKey)}</strong><br>• Time: <strong>${slot}</strong> (Cairo, GMT+2)<br>• Name: ${namePart}<br><div class="chat-slot-picks"><button type="button" class="chat-slot-pick" onclick="downloadIcsFile(lastConfirmedIcs.content, '${dateKey}')">⬇ .ics Invite</button><a class="chat-slot-pick" href="${mailtoLink}" style="text-decoration:none;">✉ Email</a><a class="chat-slot-pick" href="${waLink}" target="_blank" rel="noopener" style="text-decoration:none;">💬 WhatsApp</a></div>`;
     } else if (!has(['cancel', 'الغاء', 'الغي'])) {
       return lang === 'ar'
         ? `من فضلك اكتب <strong>إيميلك</strong> مع اسمك لتأكيد ميعاد <strong>${fmtDate(pendingChatBooking.dateKey)} (${pendingChatBooking.slot})</strong>، أو اكتب "إلغاء".`
@@ -1624,54 +1713,11 @@ function getAiReply(raw) {
     }
   }
 
-  // Nearest available slot query
-  if (has(['nearest', 'next available', 'earliest', 'free slot', 'available slot', 'open slot', 'when are you free', 'اقرب معاد', 'اقرب ميعاد', 'معاد فاضي', 'ميعاد فاضي', 'مواعيد فاضيه', 'مواعيد متاحه', 'امتي فاضي', 'متاح امتي'])) {
-    const days = getNextAvailableDays(2);
-    if (!days.length) return lang === 'ar' ? 'لا توجد مواعيد متاحة حالياً.' : 'No open slots currently available.';
-    const first = days[0];
-    const btns = first.slots.slice(0, 6).map(s => `<button type="button" class="chat-slot-pick" onclick="pickChatSlot('${first.dateKey}','${s}')">${s}</button>`).join('');
+  // Live Cal.com Calendar Booking & Nearest Available Slot
+  if (has(['nearest', 'next available', 'earliest', 'free slot', 'available slot', 'open slot', 'when are you free', 'book', 'reserve', 'schedule', 'appointment', 'اقرب معاد', 'اقرب ميعاد', 'معاد فاضي', 'ميعاد فاضي', 'مواعيد فاضيه', 'مواعيد متاحه', 'امتي فاضي', 'متاح امتي', 'احجز', 'حجز', 'عايز معاد', 'عايز ميعاد', 'مكالمه', 'كول'])) {
     return lang === 'ar'
-      ? `<strong>أقرب ميعاد فاضي:</strong> يوم <strong>${first.readable}</strong>.<br>اختر ساعة لحجزها فوراً:<div class="chat-slot-picks">${btns}</div>`
-      : `<strong>Nearest available day:</strong> <strong>${first.readable}</strong>.<br>Tap a slot to reserve immediately:<div class="chat-slot-picks">${btns}</div>`;
-  }
-
-  // Direct booking intent with optional day & time
-  if (has(['book', 'reserve', 'schedule', 'appointment', 'احجز', 'حجز', 'عايز معاد', 'عايز ميعاد', 'مكالمه', 'كول'])) {
-    const targetDate = resolveRequestedDate(q);
-    const parsedSlot = parseUserTimeToSlot(raw);
-    if (targetDate) {
-      const [y, m, d] = targetDate.split('-').map(Number);
-      const dt = new Date(y, m - 1, d);
-      const dayOpen = dt >= today && isDateOpen(targetDate, dt.getDay());
-      const openSlots = getOpenSlotsForDate(targetDate);
-
-      if (!dayOpen || !openSlots.length) {
-        const alt = getNextAvailableDays(1)[0];
-        const altBtns = alt ? alt.slots.slice(0, 5).map(s => `<button type="button" class="chat-slot-pick" onclick="pickChatSlot('${alt.dateKey}','${s}')">${s}</button>`).join('') : '';
-        return lang === 'ar'
-          ? `عذراً، يوم <strong>${fmtDate(targetDate)}</strong> غير متاح أو مكتمل. أقرب يوم فاضي هو <strong>${alt.readable}</strong>:<div class="chat-slot-picks">${altBtns}</div>`
-          : `Sorry, <strong>${fmtDate(targetDate)}</strong> is unavailable or fully booked. Nearest open day is <strong>${alt.readable}</strong>:<div class="chat-slot-picks">${altBtns}</div>`;
-      }
-
-      if (parsedSlot) {
-        if (openSlots.includes(parsedSlot)) {
-          pendingChatBooking = { dateKey: targetDate, slot: parsedSlot };
-          return lang === 'ar'
-            ? `✅ ميعاد <strong>${fmtDate(targetDate)}</strong> الساعة <strong>${parsedSlot}</strong> متاح!<br>اكتب <strong>اسمك (أو شركتك) وإيميلك</strong> لتأكيد الحجز فوراً.`
-            : `✅ <strong>${fmtDate(targetDate)}</strong> at <strong>${parsedSlot}</strong> is available!<br>Reply with your <strong>Name/Company and Email</strong> to confirm immediately.`;
-        } else {
-          const btns = openSlots.slice(0, 6).map(s => `<button type="button" class="chat-slot-pick" onclick="pickChatSlot('${targetDate}','${s}')">${s}</button>`).join('');
-          return lang === 'ar'
-            ? `⚠️ ميعاد <strong>${parsedSlot}</strong> يوم <strong>${fmtDate(targetDate)}</strong> محجوز أو غير متاح. اختار ميعاد تاني من المواعيد المتاحة:<div class="chat-slot-picks">${btns}</div>`
-            : `⚠️ <strong>${parsedSlot}</strong> on <strong>${fmtDate(targetDate)}</strong> is already booked or unavailable. Please pick another available slot:<div class="chat-slot-picks">${btns}</div>`;
-        }
-      }
-
-      const btns = openSlots.slice(0, 6).map(s => `<button type="button" class="chat-slot-pick" onclick="pickChatSlot('${targetDate}','${s}')">${s}</button>`).join('');
-      return lang === 'ar'
-        ? `المواعيد المتاحة يوم <strong>${fmtDate(targetDate)}</strong> — اضغط على الميعاد المناسب:<div class="chat-slot-picks">${btns}</div>`
-        : `Available slots on <strong>${fmtDate(targetDate)}</strong> — tap one to book:<div class="chat-slot-picks">${btns}</div>`;
-    }
+      ? `كالندر محمود مربوط مباشرة بـ <strong>Google Calendar &amp; Google Meet</strong> عبر Cal.com عشان تشوف المواعيد الفاضية لحظياً وتحجز بضغطة واحدة:<div class="chat-slot-picks"><button type="button" class="chat-slot-pick" onclick="openBookingModal()">📅 فتح كالندر الحجز المباشر</button><a class="chat-slot-pick" href="${CAL_DIRECT_URL}" target="_blank" rel="noopener" style="text-decoration:none;">رابط Cal.com ↗</a></div>`
+      : `Mahmoud's schedule is synced live with <strong>Google Calendar &amp; Google Meet</strong> via Cal.com so you can see real-time openings and book instantly:<div class="chat-slot-picks"><button type="button" class="chat-slot-pick" onclick="openBookingModal()">📅 Open Live Calendar</button><a class="chat-slot-pick" href="${CAL_DIRECT_URL}" target="_blank" rel="noopener" style="text-decoration:none;">Cal.com Direct ↗</a></div>`;
   }
 
   // Greeting

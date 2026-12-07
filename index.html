@@ -12,7 +12,20 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=22">
+<link rel="stylesheet" href="style.css?v=25">
+<script type="text/javascript">
+  (function (C, A, L) { let p = function (a, ar) { a.q.push(ar); }; let d = C.document; C.Cal = C.Cal || function () { let cal = C.Cal; let ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; } if (ar[0] === L) { const api = function () { p(api, arguments); }; const namespace = ar[1]; api.q = api.q || []; if (typeof namespace === "string") { cal.ns[namespace] = cal.ns[namespace] || api; p(cal.ns[namespace], ar); p(cal, ["initNamespace", namespace]); } else p(cal, ar); return; } p(cal, ar); }; })(window, "https://app.cal.com/embed/embed.js", "init");
+  Cal("init", { origin: "https://cal.com" });
+  Cal("ui", {
+    theme: "dark",
+    cssVarsPerTheme: {
+      dark: { "cal-brand": "#D9AE4F" },
+      light: { "cal-brand": "#D9AE4F" }
+    },
+    hideEventTypeDetails: false,
+    layout: "month_view"
+  });
+</script>
 </head>
 <body>
 
@@ -468,13 +481,6 @@ GROUP BY 1 ORDER BY total_ar DESC;</code></pre>
           </div>
         </form>
 
-        <div class="booked-log-box" id="bookedLogBox">
-          <div class="bl-head">
-            <span>SAVED BOOKINGS LOG (THIS DEVICE)</span>
-            <button type="button" class="bl-clear" id="clearBookingsLogBtn">Clear</button>
-          </div>
-          <div id="bookedLogList" class="bl-list"></div>
-        </div>
       </div>
     </div>
   </div>
@@ -509,9 +515,10 @@ GROUP BY 1 ORDER BY total_ar DESC;</code></pre>
       <button type="button" class="c-arrow" id="closeManagerModal" style="width:36px;height:36px;font-size:16px;">✕</button>
     </div>
 
-    <div class="lab-tabs-pill" style="grid-template-columns:1fr 1fr;margin-bottom:16px;">
-      <button type="button" class="lab-tab active" data-mgr-tab="all">All Days · تطبيق على كل الأيام</button>
-      <button type="button" class="lab-tab" data-mgr-tab="specific">Specific Dates · أيام معينة</button>
+    <div class="lab-tabs-pill" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:16px;">
+      <button type="button" class="lab-tab active" data-mgr-tab="all">All Days · كل الأيام</button>
+      <button type="button" class="lab-tab" data-mgr-tab="specific">Specific · أيام معينة</button>
+      <button type="button" class="lab-tab" data-mgr-tab="bookings">Bookings · الحجوزات</button>
     </div>
 
     <div class="mgr-panel active" id="mgr-tab-all">
@@ -538,6 +545,16 @@ GROUP BY 1 ORDER BY total_ar DESC;</code></pre>
         <span class="cf-badge" id="mgrSpecificDayBadge">Open</span>
       </div>
       <div class="slots-grid" id="mgrSpecificSlotsGrid"></div>
+    </div>
+
+    <div class="mgr-panel" id="mgr-tab-bookings">
+      <div class="booked-log-box" style="margin-top:0;">
+        <div class="bl-head">
+          <span>RECORDED BOOKINGS (LOCAL + LIVE SYNC)</span>
+          <button type="button" class="bl-clear" id="clearBookingsLogBtn">Clear Log</button>
+        </div>
+        <div id="bookedLogList" class="bl-list" style="max-height:240px;"></div>
+      </div>
     </div>
 
     <div style="margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
@@ -633,6 +650,6 @@ GROUP BY 1 ORDER BY total_ar DESC;</code></pre>
   </button>
 </div>
 
-<script src="app.js?v=22"></script>
+<script src="app.js?v=25"></script>
 </body>
 </html>
