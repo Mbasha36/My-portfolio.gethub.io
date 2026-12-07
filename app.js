@@ -15,9 +15,9 @@ const CV_PROFILE = {
   locationAr: "عين شمس، القاهرة، مصر",
   nationalityEn: "Egyptian",
   nationalityAr: "مصري",
-  phone: "+201021343697",
+  phone: "+201289828638",
   email: "Mahmoudbasha746@gmail.com",
-  whatsapp: "https://wa.me/qr/ZAJNCNO4USKLD1",
+  whatsapp: "https://wa.me/201289828638",
   linkedin: "https://www.linkedin.com/in/mahmoud-basha-0059b818a",
   github: "https://github.com/Mbasha36",
   freelanceYears: 8,
@@ -1440,7 +1440,7 @@ function buildMailtoHref(subject, bodyText) {
 }
 
 function buildWhatsappHref(text) {
-  return `https://wa.me/201021343697?text=${encodeURIComponent(text)}`;
+  return `https://wa.me/201289828638?text=${encodeURIComponent(text)}`;
 }
 
 async function dispatchEmailHonest(payloadObj, mailtoSubject, mailtoBody, appsScriptPayload = null) {
