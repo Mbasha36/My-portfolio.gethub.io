@@ -1483,52 +1483,43 @@ async function dispatchEmailHonest(payloadObj, mailtoSubject, mailtoBody, appsSc
   return { delivered: false, via: 'none', mailtoHref, waHref };
 }
 
-/* ===== 9. GENERAL CONTACT EMAIL FORM ===== */
-if ($('#contactForm')) {
-  $('#contactForm').addEventListener('submit', async e => {
+/* ===== 9. GENERAL CONTACT EMAIL FORM (EXACT WORKING FORMSUBMIT FROM v11) ===== */
+const contactForm = document.getElementById('contactForm');
+if (contactForm) {
+  contactForm.addEventListener('submit', async e => {
     e.preventDefault();
-    const btn = $('#submitBtn'), stEl = $('#formStatus');
-    const service = $('#svcSelect').value;
-    const name = $('#inpName').value.trim();
-    const email = $('#inpEmail').value.trim();
-    const message = $('#inpMsg').value.trim();
+    const btn = document.getElementById('submitBtn');
+    const status = document.getElementById('formStatus');
+    const formData = new FormData(contactForm);
 
     btn.disabled = true;
     btn.textContent = siteLang === 'ar' ? 'جاري الإرسال...' : 'Sending...';
-    stEl.style.display = 'none';
+    status.style.display = 'none';
 
-    const subject = `New service request (${service}) from ${name}`;
-    const bodyText = `Service: ${service}\nName / Company: ${name}\nEmail: ${email}\n\nMessage:\n${message}`;
-
-    const result = await dispatchEmailHonest({
-      _captcha: 'false',
-      _template: 'table',
-      _subject: subject,
-      Service: service,
-      Name: name,
-      Email: email,
-      Message: message
-    }, subject, bodyText, {
-      type: 'contact',
-      service, name, email, message
-    });
-
-    stEl.style.display = 'block';
-    if (result.delivered) {
-      stEl.style.color = 'var(--teal)';
-      stEl.textContent = result.via === 'google'
-        ? (siteLang === 'ar' ? '✓ تم إرسال رسالتك وحفظها بنجاح! سأرد عليك قريباً.' : '✓ Message sent & logged! I will reply shortly.')
-        : (siteLang === 'ar' ? '✓ تم الإرسال إلى mahmoudbasha746@gmail.com عبر FormSubmit.' : '✓ Sent to mahmoudbasha746@gmail.com via FormSubmit.');
-      $('#contactForm').reset();
-    } else {
-      stEl.style.color = 'var(--gl)';
-      stEl.innerHTML = siteLang === 'ar'
-        ? `لم يتم الإرسال التلقائي — ابعت رسالتك مباشرة من هنا: <a href="${result.mailtoHref}" style="text-decoration:underline;color:var(--teal);">إيميل ↗</a> · <a href="${result.waHref}" target="_blank" rel="noopener" style="text-decoration:underline;color:var(--gl);">واتساب ↗</a>`
-        : `Auto-send unavailable here — send directly via: <a href="${result.mailtoHref}" style="text-decoration:underline;color:var(--teal);">Email App ↗</a> · <a href="${result.waHref}" target="_blank" rel="noopener" style="text-decoration:underline;color:var(--gl);">WhatsApp ↗</a>`;
+    try {
+      const res = await fetch('https://formsubmit.co/ajax/mahmoudbasha746@gmail.com', {
+        method: 'POST',
+        headers: { 'Accept': 'application/json' },
+        body: formData
+      });
+      if (res.ok) {
+        status.style.display = 'block';
+        status.style.color = 'var(--teal)';
+        status.textContent = siteLang === 'ar'
+          ? '✓ تم إرسال طلبك بنجاح! سأرد عليك على الإيميل قريباً.'
+          : '✓ Request sent successfully! I will reply to your email shortly.';
+        const gb = document.getElementById('guideBubbleText');
+        if (gb) gb.textContent = 'Done! Your request just landed in Mahmoud\'s inbox.';
+        contactForm.reset();
+      } else {
+        contactForm.submit();
+      }
+    } catch (err) {
+      contactForm.submit();
+    } finally {
+      btn.disabled = false;
+      btn.textContent = I18N[siteLang].f_send;
     }
-
-    btn.disabled = false;
-    btn.textContent = I18N[siteLang].f_send;
   });
 }
 
