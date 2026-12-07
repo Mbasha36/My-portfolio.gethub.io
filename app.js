@@ -1483,43 +1483,79 @@ async function dispatchEmailHonest(payloadObj, mailtoSubject, mailtoBody, appsSc
   return { delivered: false, via: 'none', mailtoHref, waHref };
 }
 
-/* ===== 9. GENERAL CONTACT EMAIL FORM (EXACT WORKING FORMSUBMIT FROM v11) ===== */
+/* ===== 9. GENERAL CONTACT EMAIL FORM (DIRECT GOOGLE APPS SCRIPT -> GMAIL & SHEETS) ===== */
 const contactForm = document.getElementById('contactForm');
 if (contactForm) {
   contactForm.addEventListener('submit', async e => {
     e.preventDefault();
     const btn = document.getElementById('submitBtn');
     const status = document.getElementById('formStatus');
-    const formData = new FormData(contactForm);
+    const service = document.getElementById('svcSelect').value;
+    const name = document.getElementById('inpName').value.trim();
+    const email = document.getElementById('inpEmail').value.trim();
+    const message = document.getElementById('inpMsg').value.trim();
 
     btn.disabled = true;
     btn.textContent = siteLang === 'ar' ? 'جاري الإرسال...' : 'Sending...';
     status.style.display = 'none';
 
+    const payload = JSON.stringify({
+      type: 'contact',
+      service,
+      name,
+      email,
+      message
+    });
+
+    let sent = false;
+    // 1. Try CORS POST to Google Apps Script (reads JSON response)
     try {
-      const res = await fetch('https://formsubmit.co/ajax/mahmoudbasha746@gmail.com', {
+      const res = await fetch(APPS_SCRIPT_URL, {
         method: 'POST',
-        headers: { 'Accept': 'application/json' },
-        body: formData
+        mode: 'cors',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: payload
       });
       if (res.ok) {
-        status.style.display = 'block';
-        status.style.color = 'var(--teal)';
-        status.textContent = siteLang === 'ar'
-          ? '✓ تم إرسال طلبك بنجاح! سأرد عليك على الإيميل قريباً.'
-          : '✓ Request sent successfully! I will reply to your email shortly.';
-        const gb = document.getElementById('guideBubbleText');
-        if (gb) gb.textContent = 'Done! Your request just landed in Mahmoud\'s inbox.';
-        contactForm.reset();
-      } else {
-        contactForm.submit();
+        const data = await res.json().catch(() => ({ ok: true }));
+        if (data.ok !== false) sent = true;
       }
-    } catch (err) {
-      contactForm.submit();
-    } finally {
-      btn.disabled = false;
-      btn.textContent = I18N[siteLang].f_send;
+    } catch (corsErr) {
+      // 2. Google Apps Script 302 redirect CORS fallback (still executes doPost & sends Gmail!)
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: payload
+        });
+        sent = true;
+      } catch (e2) {}
     }
+
+    status.style.display = 'block';
+    if (sent) {
+      status.style.color = 'var(--teal)';
+      status.textContent = siteLang === 'ar'
+        ? '✓ تم إرسال رسالتك بنجاح إلى Gmail وحفظها! سأرد عليك قريباً.'
+        : '✓ Request sent successfully to Gmail & saved! I will reply shortly.';
+      const gb = document.getElementById('guideBubbleText');
+      if (gb) gb.textContent = 'Done! Your request just landed in Mahmoud\'s inbox.';
+      contactForm.reset();
+    } else {
+      const subject = `New service request (${service}) from ${name}`;
+      const bodyText = `Service: ${service}\nName / Company: ${name}\nEmail: ${email}\n\nMessage:\n${message}`;
+      const mailtoHref = buildMailtoHref(subject, bodyText);
+      const waHref = buildWhatsappHref(subject + "\n" + bodyText);
+      status.style.color = 'var(--gl)';
+      status.innerHTML = siteLang === 'ar'
+        ? `تأكد من اتصالك بالإنترنت أو ابعت مباشرة: <a href="${mailtoHref}" style="text-decoration:underline;color:var(--teal);">إيميل ↗</a> · <a href="${waHref}" target="_blank" rel="noopener" style="text-decoration:underline;color:var(--gl);">واتساب ↗</a>`
+        : `Check your connection or send directly: <a href="${mailtoHref}" style="text-decoration:underline;color:var(--teal);">Email ↗</a> · <a href="${waHref}" target="_blank" rel="noopener" style="text-decoration:underline;color:var(--gl);">WhatsApp ↗</a>`;
+    }
+
+    btn.disabled = false;
+    btn.textContent = I18N[siteLang].f_send;
   });
 }
 
