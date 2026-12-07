@@ -917,3 +917,48 @@ html[dir="rtl"] .slots-col { border-left: none; border-right: 1px solid rgba(255
   .arc-caption strong { font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+.booked-log-box {
+  margin-top: 6px;
+  padding: 12px 14px;
+  border-radius: var(--sq-sm);
+  background: rgba(5, 9, 16, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.bl-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--m);
+  font-size: 10.5px;
+  color: var(--gl);
+  letter-spacing: 0.08em;
+  margin-bottom: 8px;
+}
+.bl-clear {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-family: var(--m);
+  font-size: 10.5px;
+  cursor: pointer;
+  padding: 0;
+}
+.bl-clear:hover { color: #FDA4AF; }
+.bl-list {
+  display: grid;
+  gap: 6px;
+  max-height: 130px;
+  overflow-y: auto;
+  font-size: 11.5px;
+}
+.bl-item {
+  padding: 7px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #DCE6F7;
+  line-height: 1.4;
+}
+.bl-item strong { color: var(--teal); }
+.bl-empty { color: var(--muted); font-family: var(--m); font-size: 11px; }

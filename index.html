@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=21">
+<link rel="stylesheet" href="style.css?v=22">
 </head>
 <body>
 
@@ -467,6 +467,14 @@ GROUP BY 1 ORDER BY total_ar DESC;</code></pre>
             <button type="button" class="btn-outline-gold" id="downloadIcsBtn" style="padding:7px 14px;font-size:12px;" data-i18n="bk_ics">⬇ Download .ics</button>
           </div>
         </form>
+
+        <div class="booked-log-box" id="bookedLogBox">
+          <div class="bl-head">
+            <span>SAVED BOOKINGS LOG (THIS DEVICE)</span>
+            <button type="button" class="bl-clear" id="clearBookingsLogBtn">Clear</button>
+          </div>
+          <div id="bookedLogList" class="bl-list"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -625,6 +633,6 @@ GROUP BY 1 ORDER BY total_ar DESC;</code></pre>
   </button>
 </div>
 
-<script src="app.js?v=21"></script>
+<script src="app.js?v=22"></script>
 </body>
 </html>

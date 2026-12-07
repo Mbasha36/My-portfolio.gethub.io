@@ -1290,7 +1290,7 @@ if ($('#calPrev')) $('#calPrev').addEventListener('click', () => { cMonth--; if 
 if ($('#calNext')) $('#calNext').addEventListener('click', () => { cMonth++; if (cMonth > 11) { cMonth = 0; cYear++; } renderCal(); });
 
 if ($('#bookingForm')) {
-  $('#bookingForm').addEventListener('submit', e => {
+  $('#bookingForm').addEventListener('submit', async e => {
     e.preventDefault();
     if (!selDate || !selSlot) return;
 
@@ -1313,25 +1313,43 @@ if ($('#bookingForm')) {
       dateKey: confirmedDate
     };
 
-    // 3. Send booking details via FormSubmit (AJAX + hidden iframe fallback)
-    sendViaFormSubmit({
+    // 3. Record booking locally so it is always visible & traceable
+    recordBookingLocally({
+      dateKey: confirmedDate,
+      dateLabel: fmtDate(confirmedDate),
+      timeSlot: confirmedSlot,
+      name,
+      email,
+      topic
+    });
+
+    // 4. Dispatch email via FormSubmit
+    const bkSubj = `30-Min Call Booking: ${name} (${fmtDate(confirmedDate)} · ${confirmedSlot})`;
+    const bkBody = `30-Min Consulting Call\nDate: ${fmtDate(confirmedDate)}\nTime: ${confirmedSlot} (Cairo, GMT+2)\nName / Company: ${name}\nEmail: ${email}\nTopic: ${topic}`;
+    const mailRes = await dispatchEmailHonest({
       _captcha: 'false',
       _template: 'table',
-      _subject: `30-Min Call Confirmed: ${name} (${confirmedDate} at ${confirmedSlot})`,
+      _subject: bkSubj,
       'Booking Type': '30-Minute 1-on-1 Data & BI Consulting Call',
       Date: fmtDate(confirmedDate),
       'Time Slot': `${confirmedSlot} (Cairo Time, GMT+2)`,
       'Name / Company': name,
       Email: email,
       Topic: topic
-    });
+    }, bkSubj, bkBody);
 
-    // 4. Show instant confirmation message & optional .ics button
+    // 5. Show confirmation status + optional .ics button
     const bar = $('#bkConfirmedBar'), msg = $('#bkConfirmedMsg');
     if (bar && msg) {
-      msg.textContent = siteLang === 'ar'
-        ? `✓ تم تأكيد حجزك يوم ${fmtDate(confirmedDate)} الساعة ${confirmedSlot}!`
-        : `✓ Confirmed for ${fmtDate(confirmedDate)} at ${confirmedSlot}!`;
+      if (mailRes.delivered) {
+        msg.innerHTML = siteLang === 'ar'
+          ? `✓ تم تسجيل الحجز يوم ${fmtDate(confirmedDate)} الساعة ${confirmedSlot} وإرسال إشعار الإيميل.`
+          : `✓ Reserved for ${fmtDate(confirmedDate)} at ${confirmedSlot} &amp; email dispatched.`;
+      } else {
+        msg.innerHTML = siteLang === 'ar'
+          ? `✓ تم تسجيل الحجز (${fmtDate(confirmedDate)} · ${confirmedSlot}) — <a href="${mailRes.mailtoHref}" style="text-decoration:underline;color:var(--gl);">إرسال عبر الإيميل ↗</a>`
+          : `✓ Reserved (${fmtDate(confirmedDate)} · ${confirmedSlot}) — <a href="${mailRes.mailtoHref}" style="text-decoration:underline;color:var(--gl);">Send via Email ↗</a>`;
+      }
       bar.style.display = 'flex';
     }
 
@@ -1347,53 +1365,57 @@ if ($('#downloadIcsBtn')) {
   });
 }
 
-/* ===== 9. GENERAL CONTACT EMAIL FORM (FORMSUBMIT AJAX + HIDDEN IFRAME FALLBACK) ===== */
-function sendViaFormSubmit(payloadObj, rawFormEl = null) {
-  return new Promise(async resolve => {
-    try {
-      const res = await fetch('https://formsubmit.co/ajax/mahmoudbasha746@gmail.com', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify(payloadObj)
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && String(data.success) !== 'false') {
-        resolve({ ok: true, mode: 'ajax' });
-        return;
-      }
-    } catch (e) {}
-
-    // Fallback: submit via hidden iframe so the page never navigates away or gets blocked
-    try {
-      let iframe = document.getElementById('fs_hidden_target');
-      if (!iframe) {
-        iframe = document.createElement('iframe');
-        iframe.name = 'fs_hidden_target';
-        iframe.id = 'fs_hidden_target';
-        iframe.style.display = 'none';
-        document.body.appendChild(iframe);
-      }
-      const tempForm = document.createElement('form');
-      tempForm.method = 'POST';
-      tempForm.action = 'https://formsubmit.co/mahmoudbasha746@gmail.com';
-      tempForm.target = 'fs_hidden_target';
-      Object.entries(payloadObj).forEach(([k, v]) => {
-        const inp = document.createElement('input');
-        inp.type = 'hidden';
-        inp.name = k;
-        inp.value = v;
-        tempForm.appendChild(inp);
-      });
-      document.body.appendChild(tempForm);
-      tempForm.submit();
-      setTimeout(() => tempForm.remove(), 1500);
-      resolve({ ok: true, mode: 'iframe' });
-    } catch (err2) {
-      resolve({ ok: false, mode: 'failed' });
-    }
+/* ===== 8B. LOCAL BOOKINGS RECORD & HONEST EMAIL DISPATCH ===== */
+const BOOKINGS_LOG_KEY = "mb_bookings_log_v22";
+function loadBookingsLog() {
+  try { return JSON.parse(localStorage.getItem(BOOKINGS_LOG_KEY) || "[]"); } catch (e) { return []; }
+}
+function recordBookingLocally(entry) {
+  try {
+    const list = loadBookingsLog();
+    list.unshift(entry);
+    localStorage.setItem(BOOKINGS_LOG_KEY, JSON.stringify(list.slice(0, 30)));
+  } catch (e) {}
+  renderBookingsLog();
+}
+function renderBookingsLog() {
+  const wrap = $('#bookedLogList');
+  if (!wrap) return;
+  const list = loadBookingsLog();
+  if (!list.length) {
+    wrap.innerHTML = `<div class="bl-empty">${siteLang === 'ar' ? 'لا توجد حجوزات مسجلة بعد.' : 'No bookings recorded yet.'}</div>`;
+    return;
+  }
+  wrap.innerHTML = list.map(b => `<div class="bl-item"><strong>${b.dateLabel} · ${b.timeSlot}</strong> — ${b.name} (${b.email})<br><span style="color:var(--muted);">${b.topic}</span></div>`).join('');
+}
+if ($('#clearBookingsLogBtn')) {
+  $('#clearBookingsLogBtn').addEventListener('click', () => {
+    try { localStorage.removeItem(BOOKINGS_LOG_KEY); } catch (e) {}
+    renderBookingsLog();
   });
 }
+renderBookingsLog();
 
+function buildMailtoHref(subject, bodyText) {
+  return `mailto:mahmoudbasha746@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
+}
+
+async function dispatchEmailHonest(payloadObj, mailtoSubject, mailtoBody) {
+  try {
+    const res = await fetch('https://formsubmit.co/ajax/mahmoudbasha746@gmail.com', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(payloadObj)
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && String(data.success) !== 'false') {
+      return { delivered: true, mailtoHref: buildMailtoHref(mailtoSubject, mailtoBody) };
+    }
+  } catch (e) {}
+  return { delivered: false, mailtoHref: buildMailtoHref(mailtoSubject, mailtoBody) };
+}
+
+/* ===== 9. GENERAL CONTACT EMAIL FORM ===== */
 if ($('#contactForm')) {
   $('#contactForm').addEventListener('submit', async e => {
     e.preventDefault();
@@ -1407,29 +1429,31 @@ if ($('#contactForm')) {
     btn.textContent = siteLang === 'ar' ? 'جاري الإرسال...' : 'Sending...';
     stEl.style.display = 'none';
 
-    const result = await sendViaFormSubmit({
+    const subject = `New service request (${service}) from ${name}`;
+    const bodyText = `Service: ${service}\nName / Company: ${name}\nEmail: ${email}\n\nMessage:\n${message}`;
+
+    const result = await dispatchEmailHonest({
       _captcha: 'false',
       _template: 'table',
-      _subject: `New service request (${service}) from ${name}`,
+      _subject: subject,
       Service: service,
       Name: name,
       Email: email,
       Message: message
-    });
+    }, subject, bodyText);
 
     stEl.style.display = 'block';
-    if (result.ok) {
+    if (result.delivered) {
       stEl.style.color = 'var(--teal)';
       stEl.textContent = siteLang === 'ar'
-        ? '✓ تم إرسال رسالتك إلى mahmoudbasha746@gmail.com بنجاح! سأرد عليك قريباً.'
-        : '✓ Request sent to mahmoudbasha746@gmail.com! I will reply shortly.';
+        ? '✓ تم الإرسال عبر FormSubmit إلى mahmoudbasha746@gmail.com (لو لم يصلك في الـ Inbox، راجع Spam أو فعّل رابط التفعيل الأول من FormSubmit).'
+        : '✓ Dispatched via FormSubmit to mahmoudbasha746@gmail.com (check Spam/activation link if first time).';
       $('#contactForm').reset();
     } else {
       stEl.style.color = 'var(--gl)';
-      const mailtoUrl = `mailto:mahmoudbasha746@gmail.com?subject=${encodeURIComponent(service + ' - ' + name)}&body=${encodeURIComponent(message + '\n\nFrom: ' + name + ' (' + email + ')')}`;
       stEl.innerHTML = siteLang === 'ar'
-        ? `اضغط هنا للإرسال المباشر عبر تطبيق الإيميل: <a href="${mailtoUrl}" style="text-decoration:underline;color:var(--teal);">إرسال الإيميل الآن ↗</a>`
-        : `Click here to send directly via your email app: <a href="${mailtoUrl}" style="text-decoration:underline;color:var(--teal);">Open Email App ↗</a>`;
+        ? `تعذر الاتصال المباشر بخدمة FormSubmit من هذه البيئة — <a href="${result.mailtoHref}" style="text-decoration:underline;color:var(--teal);">افتح الإيميل للإرسال المباشر ↗</a>`
+        : `Direct FormSubmit request was blocked here — <a href="${result.mailtoHref}" style="text-decoration:underline;color:var(--teal);">Send Directly via Email App ↗</a>`;
     }
 
     btn.disabled = false;
