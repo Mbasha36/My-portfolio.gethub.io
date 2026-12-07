@@ -42,7 +42,7 @@ const CV_PROFILE = {
 
 const CAL_LINK_SLUG = "mahmoud-basha-qrzioe/30min";
 const CAL_DIRECT_URL = "https://cal.com/mahmoud-basha-qrzioe/30min";
-const OWNER_ACCESS_KEY = "basha2000";
+const OWNER_KEY_HASH = "9a39b8ee4c20dbee599965124ad217733f16df7f3d63d1d3bab296e0bb48e255";
 // Paste your deployed Google Apps Script Web App URL below (from google-apps-script-Code.gs)
 // to save bookings/messages to Google Sheets, auto-create Google Calendar events, and send Gmail!
 const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxAGPRF-Z3ax7bF7hmTz_lblbsdfKGLaAAmWUmBW4IuqmEuxKuYwn4q2N0V0z1ABaM9/exec";
@@ -368,11 +368,21 @@ if ($('#openKeyPromptBtn')) $('#openKeyPromptBtn').addEventListener('click', ope
 if ($('#closeKeyPromptBtn')) $('#closeKeyPromptBtn').addEventListener('click', () => closeModal('#keyPromptModal'));
 if ($('#keyPromptModal')) $('#keyPromptModal').addEventListener('click', e => { if (e.target.id === 'keyPromptModal') closeModal('#keyPromptModal'); });
 
+async function sha256Hex(str) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
 if ($('#ownerKeyForm')) {
-  $('#ownerKeyForm').addEventListener('submit', e => {
+  $('#ownerKeyForm').addEventListener('submit', async e => {
     e.preventDefault();
     const val = ($('#ownerKeyInput').value || '').trim();
-    if (val === OWNER_ACCESS_KEY) {
+    let ok = false;
+    try {
+      const h = await sha256Hex(val);
+      ok = (h === OWNER_KEY_HASH);
+    } catch (errCrypto) {}
+    if (ok) {
       closeModal('#keyPromptModal');
       openManagerModal();
     } else {
