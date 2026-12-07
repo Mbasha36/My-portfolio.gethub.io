@@ -164,6 +164,11 @@ const I18N = {
     stat_2: "Industries · Partnered with 25+ companies across diverse fields",
     stat_3: "Years in BI & Freelance",
     tl_title: "From learning the tools to leading with them.",
+    role_1: "Built and led the Data Analytics function, mentoring analysts and defining reporting standards. Designed KPI frameworks and executive dashboards aligned with business strategy.",
+    role_2: "Developed automated Power BI operational dashboards, reporting databases, and cross-departmental KPI tracking systems, delivering root-cause analyses and actionable insights.",
+    role_3: "Delivered practical training in SQL, Excel, Power BI, Statistics, and Data Analysis while mentoring students through real-world analytics projects and business case studies.",
+    role_4: "Analyzed sales performance and customer trends to support business growth, building sales dashboards, demand forecasts, and management reports to uncover revenue opportunities.",
+    role_5: "Delivered end-to-end BI dashboards, financial models, and automated reporting pipelines across international platforms and strategic consulting engagements.",
     ct_tag: "Your Turn",
     ct_title: "Let's turn your numbers into a clear plan.",
     ct_sub: "Book a focused 30-minute 1-on-1 consulting call or send your project challenge directly below.",
@@ -235,6 +240,11 @@ const I18N = {
     stat_2: "التخصصات · شراكة مع أكثر من 25 شركة في مجالات متنوعة",
     stat_3: "سنوات في BI والفريلانس",
     tl_title: "من إتقان الأدوات إلى القيادة بها.",
+    role_1: "تأسيس وقيادة قسم تحليل البيانات، وتوجيه فريق المحللين ووضع معايير التقارير. تصميم منظومات الـ KPIs ولوحات التحكم التنفيذية لدعم التخطيط الاستراتيجي للإدارة العليا.",
+    role_2: "تطوير لوحات Power BI التشغيلية وأتمتة التقارير وقواعد البيانات عبر الأقسام، وتحديد ومراقبة مؤشرات الأداء وإجراء تحليلات الأسباب الجذرية لتقديم توصيات عملية.",
+    role_3: "تقديم تدريب عملي في SQL و Excel و Power BI والإحصاء وتحليل البيانات، وتوجيه الطلاب في تنفيذ مشاريع تحليلية ودراسات حالة تجارية واقعية.",
+    role_4: "تحليل أداء المبيعات وسلوك العملاء لدعم النمو، وبناء لوحات المبيعات ونماذج التنبؤ وتقارير الإدارة لتحديد فرص زيادة الإيرادات.",
+    role_5: "تنفيذ لوحات تحكم متكاملة ونماذج مالية وخطوط تقارير مؤتمتة عبر منصات عالمية ومشاريع استشارية متنوعة.",
     ct_tag: "ابدأ الآن",
     ct_title: "خلّينا نحول أرقامك لخطة واضحة.",
     ct_sub: "احجز مكالمة استشارية 30 دقيقة أو ابعت تفاصيل مشروعك مباشرة.",
@@ -330,7 +340,7 @@ if ($('#closeAboutModal')) $('#closeAboutModal').addEventListener('click', () =>
 if ($('#aboutModal')) $('#aboutModal').addEventListener('click', e => { if (e.target.id === 'aboutModal') closeModal('#aboutModal'); });
 if ($('#aboutToReserve')) $('#aboutToReserve').addEventListener('click', () => { closeModal('#aboutModal'); openBookingModal(); });
 
-if ($('#openBookingBtn')) $('#openBookingBtn').addEventListener('click', openBookingModal);
+if ($('#openBookingBtn')) $('#openBookingBtn').addEventListener('click', () => openBookingModal());
 if ($('#closeBookingModal')) $('#closeBookingModal').addEventListener('click', () => closeModal('#bookingModal'));
 if ($('#bookingModal')) $('#bookingModal').addEventListener('click', e => { if (e.target.id === 'bookingModal') closeModal('#bookingModal'); });
 
@@ -1173,12 +1183,12 @@ function downloadIcsFile(icsText, dateKey) {
 
 function openBookingModal(preDate = null, preSlot = null) {
   if (chatPanel) chatPanel.classList.remove('open');
-  if (preDate) {
+  if (typeof preDate === 'string' && preDate.includes('-')) {
     selDate = preDate;
     const [y, m] = preDate.split('-').map(Number);
     cYear = y; cMonth = m - 1;
   }
-  if (preSlot) selSlot = preSlot;
+  if (typeof preSlot === 'string' && preSlot) selSlot = preSlot;
   if ($('#bkConfirmedBar')) $('#bkConfirmedBar').style.display = 'none';
   openModal('#bookingModal');
   renderCal(); renderSlots(); updateBkSummary();
@@ -1303,22 +1313,18 @@ if ($('#bookingForm')) {
       dateKey: confirmedDate
     };
 
-    // 3. Send booking details via FormSubmit AJAX in background
-    const fd = new FormData();
-    fd.append('_captcha', 'false');
-    fd.append('_subject', `30-Min Call Confirmed: ${name} (${confirmedDate} at ${confirmedSlot})`);
-    fd.append('_template', 'table');
-    fd.append('Date', fmtDate(confirmedDate));
-    fd.append('Time Slot', `${confirmedSlot} (Cairo Time, GMT+2)`);
-    fd.append('Name / Company', name);
-    fd.append('Email', email);
-    fd.append('Topic', topic);
-    fetch('https://formsubmit.co/ajax/mahmoudbasha746@gmail.com', {
-      method: 'POST',
-      headers: { 'Accept': 'application/json' },
-      body: fd,
-      keepalive: true
-    }).catch(() => {});
+    // 3. Send booking details via FormSubmit (AJAX + hidden iframe fallback)
+    sendViaFormSubmit({
+      _captcha: 'false',
+      _template: 'table',
+      _subject: `30-Min Call Confirmed: ${name} (${confirmedDate} at ${confirmedSlot})`,
+      'Booking Type': '30-Minute 1-on-1 Data & BI Consulting Call',
+      Date: fmtDate(confirmedDate),
+      'Time Slot': `${confirmedSlot} (Cairo Time, GMT+2)`,
+      'Name / Company': name,
+      Email: email,
+      Topic: topic
+    });
 
     // 4. Show instant confirmation message & optional .ics button
     const bar = $('#bkConfirmedBar'), msg = $('#bkConfirmedMsg');
@@ -1341,35 +1347,93 @@ if ($('#downloadIcsBtn')) {
   });
 }
 
-/* ===== 9. GENERAL CONTACT EMAIL FORM ===== */
+/* ===== 9. GENERAL CONTACT EMAIL FORM (FORMSUBMIT AJAX + HIDDEN IFRAME FALLBACK) ===== */
+function sendViaFormSubmit(payloadObj, rawFormEl = null) {
+  return new Promise(async resolve => {
+    try {
+      const res = await fetch('https://formsubmit.co/ajax/mahmoudbasha746@gmail.com', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(payloadObj)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && String(data.success) !== 'false') {
+        resolve({ ok: true, mode: 'ajax' });
+        return;
+      }
+    } catch (e) {}
+
+    // Fallback: submit via hidden iframe so the page never navigates away or gets blocked
+    try {
+      let iframe = document.getElementById('fs_hidden_target');
+      if (!iframe) {
+        iframe = document.createElement('iframe');
+        iframe.name = 'fs_hidden_target';
+        iframe.id = 'fs_hidden_target';
+        iframe.style.display = 'none';
+        document.body.appendChild(iframe);
+      }
+      const tempForm = document.createElement('form');
+      tempForm.method = 'POST';
+      tempForm.action = 'https://formsubmit.co/mahmoudbasha746@gmail.com';
+      tempForm.target = 'fs_hidden_target';
+      Object.entries(payloadObj).forEach(([k, v]) => {
+        const inp = document.createElement('input');
+        inp.type = 'hidden';
+        inp.name = k;
+        inp.value = v;
+        tempForm.appendChild(inp);
+      });
+      document.body.appendChild(tempForm);
+      tempForm.submit();
+      setTimeout(() => tempForm.remove(), 1500);
+      resolve({ ok: true, mode: 'iframe' });
+    } catch (err2) {
+      resolve({ ok: false, mode: 'failed' });
+    }
+  });
+}
+
 if ($('#contactForm')) {
   $('#contactForm').addEventListener('submit', async e => {
     e.preventDefault();
-    const btn = $('#submitBtn'), stEl = $('#formStatus'), fd = new FormData($('#contactForm'));
+    const btn = $('#submitBtn'), stEl = $('#formStatus');
+    const service = $('#svcSelect').value;
+    const name = $('#inpName').value.trim();
+    const email = $('#inpEmail').value.trim();
+    const message = $('#inpMsg').value.trim();
+
     btn.disabled = true;
     btn.textContent = siteLang === 'ar' ? 'جاري الإرسال...' : 'Sending...';
     stEl.style.display = 'none';
-    try {
-      const r = await fetch('https://formsubmit.co/ajax/mahmoudbasha746@gmail.com', {
-        method: 'POST',
-        headers: { 'Accept': 'application/json' },
-        body: fd
-      });
-      if (r.ok) {
-        stEl.style.display = 'block';
-        stEl.textContent = siteLang === 'ar'
-          ? '✓ تم إرسال رسالتك بنجاح! سأرد عليك قريباً.'
-          : '✓ Request sent! I will reply to your email shortly.';
-        $('#contactForm').reset();
-      } else {
-        $('#contactForm').submit();
-      }
-    } catch (err) {
-      $('#contactForm').submit();
-    } finally {
-      btn.disabled = false;
-      btn.textContent = I18N[siteLang].f_send;
+
+    const result = await sendViaFormSubmit({
+      _captcha: 'false',
+      _template: 'table',
+      _subject: `New service request (${service}) from ${name}`,
+      Service: service,
+      Name: name,
+      Email: email,
+      Message: message
+    });
+
+    stEl.style.display = 'block';
+    if (result.ok) {
+      stEl.style.color = 'var(--teal)';
+      stEl.textContent = siteLang === 'ar'
+        ? '✓ تم إرسال رسالتك إلى mahmoudbasha746@gmail.com بنجاح! سأرد عليك قريباً.'
+        : '✓ Request sent to mahmoudbasha746@gmail.com! I will reply shortly.';
+      $('#contactForm').reset();
+    } else {
+      stEl.style.color = 'var(--gl)';
+      const mailtoUrl = `mailto:mahmoudbasha746@gmail.com?subject=${encodeURIComponent(service + ' - ' + name)}&body=${encodeURIComponent(message + '\n\nFrom: ' + name + ' (' + email + ')')}`;
+      stEl.innerHTML = siteLang === 'ar'
+        ? `اضغط هنا للإرسال المباشر عبر تطبيق الإيميل: <a href="${mailtoUrl}" style="text-decoration:underline;color:var(--teal);">إرسال الإيميل الآن ↗</a>`
+        : `Click here to send directly via your email app: <a href="${mailtoUrl}" style="text-decoration:underline;color:var(--teal);">Open Email App ↗</a>`;
     }
+
+    btn.disabled = false;
+    btn.textContent = I18N[siteLang].f_send;
   });
 }
 

@@ -612,8 +612,19 @@ html[dir="rtl"] #rail { left: auto; right: 26px; }
 }
 html[dir="rtl"] .st::before { left: auto; right: -36px; }
 .st.on::before { background: var(--gold); box-shadow: 0 0 18px var(--gold); }
-.st h3 { font-size: 22px; }
-.st p { color: var(--muted); margin: 6px 0 0; font-size: 14.5px; }
+.st h3 { font-size: 21px; }
+.st p { color: var(--muted); margin: 5px 0 0; font-size: 13.5px; }
+.st p.role-desc {
+  color: #8291AB;
+  font-size: 12.2px;
+  line-height: 1.52;
+  margin-top: 7px;
+  max-width: 540px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
 
 /* ===== 5. CONTACT + RESERVE 30-MIN CALL + SOCIALS ===== */
 #contact { padding: 60px 24px 120px; }
