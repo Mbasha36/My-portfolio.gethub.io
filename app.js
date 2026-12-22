@@ -26,17 +26,20 @@ const CV_PROFILE = {
   languagesEn: "Arabic (Native) & English (Professional)",
   languagesAr: "العربية (اللغة الأم) والإنجليزية (مستوى احترافي)",
   skills: [
-    "Power BI", "DAX", "Power Query", "SQL", "Excel", "Google Sheets (Apps Script)",
-    "Python", "Data Modeling", "KPI Design", "Business Intelligence",
-    "Performance Management", "Strategic Planning", "Team Leadership", "Stakeholder Management"
+    "Power BI", "DAX", "Power Query", "SQL (PostgreSQL)", "Excel (Power Pivot)", "Google Sheets (Apps Script)",
+    "Python (Pandas · Scikit-Learn)", "Data Modeling", "KPI Design", "Business Analytics (IIBA CBDA)",
+    "Performance Management", "Demand Forecasting", "Team Leadership (5 Analysts)", "Stakeholder Management"
   ],
   certifications: [
+    { name: "Data Analytics for Business Professionals (CBDA) – IIBA", date: "12/2026" },
+    { name: "Associate Data Scientist – DataCamp (ID: DSA0012064308883)", date: "12/2026" },
+    { name: "Associate Data Analyst – DataCamp (ID: DAA0018961161240)", date: "12/2026" },
+    { name: "SQL Associate – DataCamp", date: "11/2026" },
     { name: "Data Analysis – CISCO", date: "03/2025" },
     { name: "Machine Learning – Stanford Online", date: "06/2024" },
     { name: "Data Analysis – IBM", date: "05/2024" },
     { name: "AI & Machine Learning – Ministry of Youth and Sports", date: "09/2022" },
-    { name: "Statistics & Spreadsheet – ITIDA", date: "08/2022" },
-    { name: "Marketing & Quality Control – American Chamber of Commerce in Egypt", date: "09/2021" }
+    { name: "Statistics & Spreadsheet (ITIDA) · Marketing & QC (AmCham Egypt)", date: "2021–2022" }
   ]
 };
 
@@ -159,36 +162,42 @@ const I18N = {
     ind_6: "Supply Chain & Inventory",
     tl_title: "From learning the tools to leading with them.",
     tl_r1_t: "Lead Data Analyst",
-    tl_r1_m: "PLANSEE Design Studio · 01/2026 → Present",
-    role_1: "Built and led the Data Analytics function, mentoring analysts and defining reporting standards. Designed KPI frameworks and executive dashboards aligned with business strategy.",
+    tl_r1_m: "PLANSEE · Apr 2026 → Present",
+    role_1: "Lead, mentor, and upskill a team of 5 analysts while architecting centralized Power BI ecosystems and automated pipelines that cut reporting cycle time by 40%+.",
     tl_r2_t: "Senior Data Analyst",
-    tl_r2_m: "PLANSEE Design Studio · 03/2025 – 12/2025",
-    role_2: "Developed automated Power BI operational dashboards, reporting databases, and cross-departmental KPI tracking systems, delivering root-cause analyses and actionable insights.",
+    tl_r2_m: "PLANSEE · Apr 2025 – Mar 2026",
+    role_2: "Built unified Power BI &amp; Power Query models consolidating 5+ manual reports into one centralized command center — cutting reporting time by 40%+ across KPIs and collections.",
     tl_r3_t: "Data Analyst Instructor",
-    tl_r3_m: "Data Chart · 02/2024 → Present",
-    role_3: "Delivered practical training in SQL, Excel, Power BI, Statistics, and Data Analysis while mentoring students through real-world analytics projects and business case studies.",
-    tl_r4_t: "Data Analyst — Sales Management",
-    tl_r4_m: "ELEMPRATOR · 12/2023 – 01/2025",
-    role_4: "Analyzed sales performance and customer trends to support business growth, building sales dashboards, demand forecasts, and management reports to uncover revenue opportunities.",
-    tl_r5_t: "Freelance Data Analyst & BI Consultant",
-    tl_r5_m: "8+ Years · Global Platforms & Consulting",
-    role_5: "Delivered end-to-end BI dashboards, financial models, and automated reporting pipelines across international platforms and strategic consulting engagements.",
-    cert_tag: "Credentials & Training",
+    tl_r3_m: "Data Chart · Feb 2024 → Present",
+    role_3: "Delivered practical training in SQL, Excel, Power BI, Statistics, and Data Analysis while mentoring analysts through end-to-end business case studies and dashboard storytelling.",
+    tl_r4_t: "Data Analyst — Sales &amp; Commercial",
+    tl_r4_m: "Embrator (Sammakia Bros. Co.) · Dec 2023 – Jan 2025",
+    role_4: "Delivered executive Power BI &amp; Excel sales reporting and demand forecasts that helped expand company exports by 20% and streamlined logistics workflows to cut costs by 15%.",
+    tl_r5_t: "Remote Data Analyst &amp; BI Specialist",
+    tl_r5_m: "Independent Consultant · 2019 → Present",
+    role_5: "Partnered remotely with 25+ companies globally to deliver 150+ Power BI dashboards, PostgreSQL reporting layers, financial models, and automated analytics pipelines.",
+    cert_tag: "Licenses &amp; Certifications",
     cert_title: "Backed by accredited foundations.",
-    cert_sub: "Continuous technical grounding across machine learning, statistics, data analytics, and commercial quality standards.",
+    cert_sub: "Verified industry credentials across business analytics (CBDA), data science, SQL, machine learning, and enterprise BI.",
+    cert_n1_t: "Data Analytics for Business Professionals",
+    cert_n1_d: "Business data analytics governance, stakeholder KPI alignment, and value-driven commercial analysis.",
+    cert_n2_t: "Associate Data Scientist",
+    cert_n2_d: "Supervised machine learning, Scikit-Learn modeling, feature validation, and statistical evaluation (ID: DSA0012064308883).",
+    cert_n3_t: "Associate Data Analyst",
+    cert_n3_d: "End-to-end data analysis, SQL querying, data validation, and executive reporting (ID: DAA0018961161240).",
+    cert_n4_t: "SQL Associate",
+    cert_n4_d: "Relational data modeling, CTEs, window functions, and production analytical SQL pipelines.",
     cert_1_t: "Data Analysis",
     cert_1_d: "Enterprise analytics workflows, data preparation, and business insight delivery.",
     cert_2_t: "Machine Learning",
-    cert_2_d: "Supervised & unsupervised learning, predictive modeling, and statistical optimization.",
+    cert_2_d: "Supervised &amp; unsupervised learning, predictive modeling, and statistical optimization.",
     cert_3_t: "Data Analysis",
-    cert_3_d: "End-to-end exploratory analysis, Python & SQL pipelines, and executive visual storytelling.",
-    cert_4_org: "Ministry of Youth & Sports",
-    cert_4_t: "AI & Machine Learning",
+    cert_3_d: "End-to-end exploratory analysis, Python &amp; SQL pipelines, and executive visual storytelling.",
+    cert_4_org: "Ministry of Youth &amp; Sports",
+    cert_4_t: "AI &amp; Machine Learning",
     cert_4_d: "Applied artificial intelligence foundations and practical predictive model building.",
-    cert_5_t: "Statistics & Spreadsheet",
-    cert_5_d: "Statistical inference, business modeling, and advanced spreadsheet automation.",
-    cert_6_t: "Marketing & Quality Control",
-    cert_6_d: "Commercial marketing strategy, KPI quality governance, and performance tracking.",
+    cert_5_t: "Statistics, Spreadsheets &amp; Quality Control",
+    cert_5_d: "Statistical inference, advanced spreadsheet automation (ITIDA), and commercial marketing &amp; KPI quality governance (AmCham Egypt).",
     ct_tag: "Your Turn",
     ct_title: "Let's turn your numbers into a clear plan.",
     ct_sub: "Book a focused 30-minute 1-on-1 consulting call or send your project challenge directly below.",
@@ -289,23 +298,31 @@ const I18N = {
     ind_6: "سلاسل الإمداد والمخزون",
     tl_title: "من إتقان الأدوات إلى القيادة بها.",
     tl_r1_t: "قائد فريق تحليل البيانات (Lead Data Analyst)",
-    tl_r1_m: "PLANSEE Design Studio · 01/2026 ← الآن",
-    role_1: "تأسيس وقيادة قسم تحليل البيانات، وتوجيه فريق المحللين ووضع معايير التقارير. تصميم منظومات الـ KPIs ولوحات التحكم التنفيذية لدعم التخطيط الاستراتيجي للإدارة العليا.",
+    tl_r1_m: "PLANSEE · أبريل 2026 ← الآن",
+    role_1: "قيادة وتوجيه فريق من 5 محللي بيانات، وبناء منظومات Power BI المركزية وأتمتة خطوط التقارير لتقليل وقت إعداد التقارير بنسبة تزيد عن 40%.",
     tl_r2_t: "محلل بيانات أول (Senior Data Analyst)",
-    tl_r2_m: "PLANSEE Design Studio · 03/2025 – 12/2025",
-    role_2: "تطوير لوحات Power BI التشغيلية وأتمتة التقارير وقواعد البيانات عبر الأقسام، وتحديد ومراقبة مؤشرات الأداء وإجراء تحليلات الأسباب الجذرية لتقديم توصيات عملية.",
+    tl_r2_m: "PLANSEE · أبريل 2025 – مارس 2026",
+    role_2: "تطوير نماذج Power BI و Power Query موحدة دمجت أكثر من 5 تقارير يدوية في مركز قيادة واحد، مما خفّض وقت التقارير بأكثر من 40% عبر الـ KPIs والتحصيلات.",
     tl_r3_t: "محاضر تحليل بيانات (Data Analyst Instructor)",
-    tl_r3_m: "Data Chart · 02/2024 ← الآن",
-    role_3: "تقديم تدريب عملي في SQL و Excel و Power BI والإحصاء وتحليل البيانات، وتوجيه الطلاب في تنفيذ مشاريع تحليلية ودراسات حالة تجارية واقعية.",
-    tl_r4_t: "محلل بيانات — إدارة المبيعات",
-    tl_r4_m: "ELEMPRATOR · 12/2023 – 01/2025",
-    role_4: "تحليل أداء المبيعات وسلوك العملاء لدعم النمو، وبناء لوحات المبيعات ونماذج التنبؤ وتقارير الإدارة لتحديد فرص زيادة الإيرادات.",
-    tl_r5_t: "محلل بيانات ومستشار BI مستقل",
-    tl_r5_m: "أكثر من 8 سنوات · منصات عالمية واستشارات",
-    role_5: "تنفيذ لوحات تحكم متكاملة ونماذج مالية وخطوط تقارير مؤتمتة عبر منصات عالمية ومشاريع استشارية متنوعة.",
-    cert_tag: "الشهادات والاعتمادات",
+    tl_r3_m: "Data Chart · فبراير 2024 ← الآن",
+    role_3: "تقديم تدريب عملي في SQL و Excel و Power BI والإحصاء وتحليل البيانات، وتوجيه المحللين في تنفيذ دراسات حالة تجارية وسرد القصص بالبيانات.",
+    tl_r4_t: "محلل بيانات — المبيعات والتجارة",
+    tl_r4_m: "Embrator (سماقية إخوان) · ديسمبر 2023 – يناير 2025",
+    role_4: "تطوير تقارير Power BI و Excel للمبيعات والتنبؤ بالطلب، مما ساهم في نمو صادرات الشركة بنسبة 20% وتحسين عمليات اللوجستيات وتخفيض تكلفتها بنسبة 15%.",
+    tl_r5_t: "محلل بيانات ومستشار BI عن بُعد",
+    tl_r5_m: "استشاري مستقل · 2019 ← الآن",
+    role_5: "شراكة عن بُعد مع أكثر من 25 شركة عالمياً لتنفيذ +150 لوحة Power BI وطبقات تقارير PostgreSQL ونماذج مالية وخطوط تحليلات مؤتمتة.",
+    cert_tag: "الشهادات والاعتمادات الدولية",
     cert_title: "أساس علمي واعتمادات دولية.",
-    cert_sub: "تطوير تقني مستمر في تعلم الآلة، الإحصاء، تحليل البيانات، ومعايير الجودة التجارية.",
+    cert_sub: "شهادات مهنية معتمدة في تحليل بيانات الأعمال (CBDA)، علم البيانات، SQL، تعلم الآلة، وذكاء الأعمال.",
+    cert_n1_t: "تحليل البيانات لمحترفي الأعمال (CBDA)",
+    cert_n1_d: "حوكمة تحليلات الأعمال، ربط مؤشرات الأداء بأهداف الإدارة، والتحليل التجاري المبني على القيمة.",
+    cert_n2_t: "عالم بيانات مشارك (Associate Data Scientist)",
+    cert_n2_d: "تعلم الآلة الخاضع للإشراف، النمذجة بـ Scikit-Learn، والتحقق الإحصائي (ID: DSA0012064308883).",
+    cert_n3_t: "محلل بيانات مشارك (Associate Data Analyst)",
+    cert_n3_d: "تحليل البيانات المتكامل، استعلامات SQL، التحقق من جودة البيانات، والتقارير التنفيذية (ID: DAA0018961161240).",
+    cert_n4_t: "أخصائي SQL مشارك (SQL Associate)",
+    cert_n4_d: "النمذجة العلائقية، استعلامات CTEs، دوال النوافذ، وخطوط تحليل SQL الإنتاجية.",
     cert_1_t: "تحليل البيانات (Data Analysis)",
     cert_1_d: "منهجيات التحليل المؤسسي وتجهيز البيانات وتقديم رؤى تدعم القرار.",
     cert_2_t: "تعلم الآلة (Machine Learning)",
@@ -315,10 +332,8 @@ const I18N = {
     cert_4_org: "وزارة الشباب والرياضة",
     cert_4_t: "الذكاء الاصطناعي وتعلم الآلة",
     cert_4_d: "أساسيات الذكاء الاصطناعي التطبيقي وبناء النماذج التنبؤية العملية.",
-    cert_5_t: "الإحصاء وجداول البيانات",
-    cert_5_d: "الاستدلال الإحصائي والنمذجة التجارية وأتمتة الجداول المتقدمة.",
-    cert_6_t: "التسويق ومراقبة الجودة",
-    cert_6_d: "استراتيجيات التسويق التجاري وحوكمة مؤشرات الأداء ومراقبة الجودة.",
+    cert_5_t: "الإحصاء، الجداول ومراقبة الجودة",
+    cert_5_d: "الاستدلال الإحصائي وأتمتة الجداول المتقدمة (ITIDA) وحوكمة التسويق ومراقبة الجودة (AmCham Egypt).",
     ct_tag: "ابدأ الآن",
     ct_title: "خلّينا نحول أرقامك لخطة واضحة.",
     ct_sub: "احجز مكالمة استشارية 30 دقيقة أو ابعت تفاصيل مشروعك مباشرة.",
@@ -1354,7 +1369,8 @@ const SKILL_TAXONOMY = [
   { label: 'SQL & Databases', weight: 12, keys: ['sql', 'postgres', 'mysql', 'tsql', 't-sql', 'bigquery', 'database', 'cte', 'etl', 'سكول', 'قواعد بيانات'], projects: [0, 1] },
   { label: 'Power Query / M', weight: 8, keys: ['power query', 'powerquery', 'etl', 'data prep', 'data cleaning', 'تنظيف البيانات'], projects: [1, 3] },
   { label: 'Excel & Power Pivot', weight: 9, keys: ['excel', 'power pivot', 'spreadsheet', 'vba', 'pivot', 'اكسل', 'اكسيل'], projects: [6, 7, 9] },
-  { label: 'Python Analytics', weight: 9, keys: ['python', 'pandas', 'numpy', 'machine learning', 'ml', 'بايثون', 'تعلم الاله'], projects: [3] },
+  { label: 'Python & Data Science', weight: 10, keys: ['python', 'pandas', 'numpy', 'scikit', 'sklearn', 'data scientist', 'data science', 'machine learning', 'ml', 'supervised', 'بايثون', 'علم البيانات', 'تعلم الاله'], projects: [3] },
+  { label: 'Business Analytics (CBDA)', weight: 9, keys: ['cbda', 'iiba', 'business analyst', 'business analytics', 'requirements', 'stakeholder', 'تحليل اعمال'], projects: [0, 1] },
   { label: 'KPI Frameworks', weight: 10, keys: ['kpi', 'okr', 'metric', 'executive', 'ceo', 'c-level', 'dashboard', 'مؤشرات اداء', 'لوحه تحكم'], projects: [0, 1, 2] },
   { label: 'Sales & Forecasting', weight: 9, keys: ['sales', 'forecast', 'demand', 'revenue', 'pipeline', 'commercial', 'مبيعات', 'تنبؤ'], projects: [2, 6, 7] },
   { label: 'Finance & Receivables', weight: 9, keys: ['finance', 'financial', 'ar', 'receivable', 'collection', 'cash', 'bad debt', 'contract', 'ماليه', 'تحصيل', 'مديونيات', 'عقود'], projects: [0, 1] },
@@ -1581,8 +1597,8 @@ function getAiReply(raw) {
   }
   if (chatState.lastTopic === 'plansee' && has(['how long', 'when', 'duration', 'dates', 'كام سنه', 'امتي', 'من امتي', 'مده'])) {
     return lang === 'ar'
-      ? `انضم لـ <strong>PLANSEE</strong> في <strong>مارس 2025</strong> كـ Senior Data Analyst، وتمت ترقيته إلى <strong>Lead Data Analyst</strong> في <strong>يناير 2026</strong> وحتى الآن.`
-      : `Mahmoud joined <strong>PLANSEE</strong> in <strong>March 2025</strong> as Senior Data Analyst and was promoted to <strong>Lead Data Analyst</strong> in <strong>January 2026</strong> (Present).`;
+      ? `انضم لـ <strong>PLANSEE</strong> في <strong>أبريل 2025</strong> كـ Senior Data Analyst، وتمت ترقيته إلى <strong>Lead Data Analyst</strong> في <strong>أبريل 2026</strong> وحتى الآن (يقود فريقاً من 5 محللين).`
+      : `Mahmoud joined <strong>PLANSEE</strong> in <strong>April 2025</strong> as Senior Data Analyst and was promoted to <strong>Lead Data Analyst</strong> in <strong>April 2026</strong> (Present, leading a team of 5 analysts).`;
   }
 
   // 7. Data Lab / Live Code Samples Trigger
@@ -1640,31 +1656,31 @@ function getAiReply(raw) {
   if (has(['plansee', 'بلان سي'])) {
     chatState.lastTopic = 'plansee';
     out.push(lang === 'ar'
-      ? `<strong>PLANSEE:</strong> يعمل حالياً كـ <strong>Lead Data Analyst</strong> (من 01/2026) بعد ترقيته من <strong>Senior Data Analyst</strong> (03/2025 – 12/2025)؛ أسّس قسم التحليل ويقود فريق المحللين ولوحات الإدارة العليا.`
-      : `<strong>PLANSEE:</strong> Currently <strong>Lead Data Analyst</strong> (01/2026 – Present), promoted from <strong>Senior Data Analyst</strong> (03/2025 – 12/2025); built the analytics function and leads BI &amp; KPI systems.`);
+      ? `<strong>PLANSEE:</strong> يعمل حالياً كـ <strong>Lead Data Analyst</strong> (من أبريل 2026) بعد ترقيته من <strong>Senior Data Analyst</strong> (أبريل 2025 – مارس 2026)؛ يقود فريقاً من <strong>5 محللين</strong> وخفّض وقت إعداد التقارير بأكثر من <strong>40%</strong> عبر أنظمة Power BI المركزية.`
+      : `<strong>PLANSEE:</strong> Currently <strong>Lead Data Analyst</strong> (Apr 2026 – Present), promoted from <strong>Senior Data Analyst</strong> (Apr 2025 – Mar 2026); leads a <strong>team of 5 analysts</strong> and cut reporting cycle time by <strong>40%+</strong> via centralized Power BI automation.`);
   }
-  if (has(['emprator', 'elemprator', 'الامبراطور'])) {
+  if (has(['emprator', 'elemprator', 'embrator', 'sammakia', 'الامبراطور', 'سماقيه'])) {
     out.push(lang === 'ar'
-      ? `<strong>ELEMPRATOR (12/2023 – 01/2025):</strong> Data Analyst في إدارة المبيعات؛ تحليل المبيعات والتنبؤ بالطلب.`
-      : `<strong>ELEMPRATOR (12/2023 – 01/2025):</strong> Data Analyst in Sales Management — sales analytics &amp; demand forecasting.`);
+      ? `<strong>Embrator — سماقية إخوان (ديسمبر 2023 – يناير 2025):</strong> Data Analyst؛ طوّر تقارير Power BI و Excel ساهمت في <strong>زيادة الصادرات 20%</strong> وتقليل <strong>تكلفة اللوجستيات 15%</strong>.`
+      : `<strong>Embrator — Sammakia Bros. Co. (Dec 2023 – Jan 2025):</strong> Data Analyst — built Power BI &amp; Excel sales/forecasting systems driving <strong>+20% export growth</strong> and <strong>-15% logistics cost reduction</strong>.`);
   }
   if (has(['data chart', 'instructor', 'teaching', 'داتا شارت', 'محاضر', 'تدريس'])) {
     out.push(lang === 'ar'
       ? `<strong>Data Chart (02/2024 – الآن):</strong> محاضر تحليل بيانات (SQL, Excel, Power BI, Statistics).`
       : `<strong>Data Chart (02/2024 – Present):</strong> Data Analyst Instructor teaching SQL, Excel, Power BI &amp; Statistics.`);
   }
-  if (has(['experience', 'years', 'freelance', 'career', 'history', 'خبره', 'خبرات', 'سنين', 'فريلانس', 'مسيره']) && !has(['plansee', 'emprator', 'data chart'])) {
+  if (has(['experience', 'years', 'freelance', 'career', 'history', 'خبره', 'خبرات', 'سنين', 'فريلانس', 'مسيره']) && !has(['plansee', 'emprator', 'embrator', 'data chart'])) {
     chatState.lastTopic = 'experience';
     out.push(lang === 'ar'
-      ? `<strong>الخبرات:</strong> أكثر من <strong>${CV_PROFILE.freelanceYears} سنوات فريلانس واستشارات</strong> مع +25 شركة و+150 مشروع، بجانب قيادته للتحليل في <strong>PLANSEE</strong> (Lead Data Analyst)، وتدريسه في <strong>Data Chart</strong>، وعمله في <strong>ELEMPRATOR</strong>.<div class="chat-slot-picks"><button type="button" class="chat-slot-pick" onclick="jumpToSectionFromChat('#tl')">🧭 عرض المسيرة المهنية ↓</button></div>`
-      : `<strong>Experience:</strong> <strong>${CV_PROFILE.freelanceYears}+ years</strong> across 25+ companies &amp; 150+ projects, leading analytics at <strong>PLANSEE</strong>, instructing at <strong>Data Chart</strong>, and sales analytics at <strong>ELEMPRATOR</strong>.<div class="chat-slot-picks"><button type="button" class="chat-slot-pick" onclick="jumpToSectionFromChat('#tl')">🧭 View Timeline ↓</button></div>`);
+      ? `<strong>الخبرات:</strong> خبرة تتجاوز <strong>7–8 سنوات</strong> مع +25 شركة و+150 لوحة تحكم، يقود حالياً فريقاً من 5 محللين في <strong>PLANSEE</strong> (Lead Data Analyst · تقليل وقت التقارير +40%)، ومحاضر في <strong>Data Chart</strong>، وسابقاً في <strong>Embrator</strong> (+20% صادرات / -15% تكلفة لوجستيات).<div class="chat-slot-picks"><button type="button" class="chat-slot-pick" onclick="jumpToSectionFromChat('#tl')">🧭 عرض المسيرة المهنية ↓</button></div>`
+      : `<strong>Experience:</strong> <strong>7+ years</strong> across 25+ companies &amp; 150+ dashboards — leading 5 analysts at <strong>PLANSEE</strong> (40%+ faster reporting), instructing at <strong>Data Chart</strong>, and driving <strong>+20% exports / -15% logistics costs</strong> at <strong>Embrator</strong>.<div class="chat-slot-picks"><button type="button" class="chat-slot-pick" onclick="jumpToSectionFromChat('#tl')">🧭 View Timeline ↓</button></div>`);
   }
   if (has(['education', 'university', 'tanta', 'degree', 'تعليم', 'جامعه', 'طنطا', 'احصاء'])) {
     out.push(lang === 'ar' ? `<strong>التعليم:</strong> ${CV_PROFILE.educationAr}.` : `<strong>Education:</strong> ${CV_PROFILE.educationEn}.`);
   }
-  if (has(['cert', 'course', 'cisco', 'stanford', 'ibm', 'itida', 'amcham', 'شهاده', 'شهادات', 'كورس', 'كورسات', 'اعتماد'])) {
+  if (has(['cert', 'course', 'iiba', 'cbda', 'datacamp', 'data camp', 'cisco', 'stanford', 'ibm', 'itida', 'amcham', 'شهاده', 'شهادات', 'كورس', 'كورسات', 'اعتماد', 'داتا كامب'])) {
     chatState.lastTopic = 'certs';
-    out.push((lang === 'ar' ? '<strong>الشهادات المعتمدة:</strong><br>' : '<strong>Accredited Certifications:</strong><br>') + CV_PROFILE.certifications.map(c => `• ${c.name} (${c.date})`).join('<br>') + `<div class="chat-slot-picks"><button type="button" class="chat-slot-pick" onclick="jumpToSectionFromChat('#certs')">🏅 قسم الشهادات ↓</button></div>`);
+    out.push((lang === 'ar' ? '<strong>الشهادات والاعتمادات الدولية:</strong><br>' : '<strong>Accredited Licenses &amp; Certifications:</strong><br>') + CV_PROFILE.certifications.map(c => `• ${c.name} (${c.date})`).join('<br>') + `<div class="chat-slot-picks"><button type="button" class="chat-slot-pick" onclick="jumpToSectionFromChat('#certs')">🏅 قسم الشهادات ↓</button></div>`);
   }
   if (has(['skill', 'tool', 'tech', 'stack', 'power bi', 'powerbi', 'powrbi', 'pbi', 'dax', 'sql', 'python', 'excel', 'مهاره', 'مهارات', 'ادوات', 'باور', 'بايثون', 'اكسل', 'اكسيل'])) {
     chatState.lastTopic = 'skills';
