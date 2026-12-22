@@ -1,10 +1,10 @@
 /* ==========================================================================
-   Mahmoud Basha | Lead Data Analyst & BI Consultant — Liquid Glass v20
-   All 10 Projects Restored + Case Studies + 60fps Scrollytelling +
-   One-Click Consultation Booking + Stealth Manager Role + Live-Calendar AI
+   Mahmoud Basha | Lead Data Analyst & BI Consultant — Liquid Glass v30
+   10 Filterable Projects + Bilingual Case Studies + 60fps RTL Scrollytelling
+   + Interactive What-If Lab + Cal.com Live Sync + Bilingual AI Guide
    ========================================================================== */
 
-/* ===== 0. FULL CV PROFILE & MANAGER SCHEDULE CONFIG ===== */
+/* ===== 0. FULL CV PROFILE & INTEGRATIONS ===== */
 const CV_PROFILE = {
   fullName: "Mahmoud Fathi Ismael Basha",
   fullNameAr: "محمود فتحي إسماعيل باشا",
@@ -18,7 +18,7 @@ const CV_PROFILE = {
   phone: "+201289828638",
   email: "Mahmoudbasha746@gmail.com",
   whatsapp: "https://wa.me/201289828638",
-  linkedin: "https://www.linkedin.com/in/mahmoud-basha-0059b818a",
+  linkedin: "https://www.linkedin.com/in/mahmoud-basha36",
   github: "https://github.com/Mbasha36",
   freelanceYears: 8,
   educationEn: "BSc in Statistics, Faculty of Science, Tanta University (09/2018 – 07/2022)",
@@ -42,69 +42,38 @@ const CV_PROFILE = {
 
 const CAL_LINK_SLUG = "mahmoud-basha-qrzioe/30min";
 const CAL_DIRECT_URL = "https://cal.com/mahmoud-basha-qrzioe/30min";
-const OWNER_KEY_HASH = "9a39b8ee4c20dbee599965124ad217733f16df7f3d63d1d3bab296e0bb48e255";
-// Paste your deployed Google Apps Script Web App URL below (from google-apps-script-Code.gs)
-// to save bookings/messages to Google Sheets, auto-create Google Calendar events, and send Gmail!
 const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxAGPRF-Z3ax7bF7hmTz_lblbsdfKGLaAAmWUmBW4IuqmEuxKuYwn4q2N0V0z1ABaM9/exec";
-const ALL_POSSIBLE_SLOTS = [
-  "10:00 AM", "10:30 AM", "11:00 AM", "11:30 AM",
-  "12:00 PM", "12:30 PM", "01:00 PM", "01:30 PM",
-  "02:00 PM", "02:30 PM", "03:00 PM", "03:30 PM",
-  "04:00 PM", "04:30 PM", "05:00 PM", "05:30 PM",
-  "06:00 PM", "06:30 PM", "07:00 PM", "07:30 PM",
-  "08:00 PM", "08:30 PM", "09:00 PM"
-];
-
-const DEFAULT_SCHEDULE_CONFIG = {
-  workingDays: [0, 1, 2, 3, 4], // Sun–Thu open by default; Fri/Sat off
-  defaultSlots: [
-    "10:00 AM", "10:30 AM", "11:00 AM", "11:30 AM",
-    "01:00 PM", "01:30 PM", "02:00 PM", "02:30 PM",
-    "04:00 PM", "04:30 PM", "07:00 PM", "07:30 PM",
-    "08:00 PM", "08:30 PM", "09:00 PM"
-  ],
-  customSlotsPool: [...ALL_POSSIBLE_SLOTS],
-  blockedDates: [],
-  extraOpenDates: [],
-  blockedSlotsByDate: {},
-  bookedSlotsByDate: {}
-};
-
-const SCHED_KEY = "mb_schedule_v20";
-function loadSched() {
-  try {
-    const raw = localStorage.getItem(SCHED_KEY);
-    if (raw) {
-      const p = JSON.parse(raw);
-      return {
-        workingDays: p.workingDays || [...DEFAULT_SCHEDULE_CONFIG.workingDays],
-        defaultSlots: p.defaultSlots || [...DEFAULT_SCHEDULE_CONFIG.defaultSlots],
-        customSlotsPool: p.customSlotsPool || [...ALL_POSSIBLE_SLOTS],
-        blockedDates: p.blockedDates || [],
-        extraOpenDates: p.extraOpenDates || [],
-        blockedSlotsByDate: p.blockedSlotsByDate || {},
-        bookedSlotsByDate: p.bookedSlotsByDate || {}
-      };
-    }
-  } catch (e) {}
-  return JSON.parse(JSON.stringify(DEFAULT_SCHEDULE_CONFIG));
-}
-function saveSched() {
-  try { localStorage.setItem(SCHED_KEY, JSON.stringify(sched)); } catch (e) {}
-}
-let sched = loadSched();
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const escapeHtml = s => String(s)
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;')
+  .replace(/'/g, '&#39;');
 
 /* ===== 1. INTRO & SMART IMAGE RESOLVER ===== */
 function closeIntro() {
   const el = $('#intro-screen');
-  if (el) el.classList.add('done');
+  if (el) {
+    el.classList.add('done');
+    el.setAttribute('aria-hidden', 'true');
+  }
+  try { sessionStorage.setItem('mb_intro_seen', '1'); } catch (e) {}
+}
+
+try {
+  if (sessionStorage.getItem('mb_intro_seen') === '1') {
+    closeIntro();
+  } else {
+    setTimeout(closeIntro, 850);
+  }
+} catch (e) {
+  setTimeout(closeIntro, 850);
 }
 if ($('#skipIntroBtn')) $('#skipIntroBtn').addEventListener('click', closeIntro);
-setTimeout(closeIntro, 1450);
 
 function attachSmartImage(imgEl, baseName, onAllFailed) {
   const candidates = [
@@ -131,6 +100,8 @@ $$('.mb-photo').forEach(img => {
 
 /* ===== 2. BILINGUAL SITE TRANSLATIONS (EN / AR) ===== */
 let siteLang = 'en';
+let activeCaseStudyIdx = null;
+
 const I18N = {
   en: {
     nav_lab: "⚡ Interactive Data Lab",
@@ -139,7 +110,8 @@ const I18N = {
     nav_projects: "03 · Projects (10)",
     nav_impact: "04 · Impact",
     nav_exp: "05 · Experience",
-    nav_contact: "06 · Contact",
+    nav_certs: "06 · Certifications",
+    nav_contact: "07 · Contact",
     nav_about: "ABOUT",
     hero_tag: "Lead Data Analyst · Cairo",
     hero_h1_a: "Data that gets",
@@ -148,6 +120,11 @@ const I18N = {
     hero_sub: "I turn scattered operational records into executive Power BI systems, predictive forecasts, and automated workflows that drive confident leadership calls.",
     hero_m1: "8+ Years BI & Consulting",
     hero_m2: "Power BI · DAX · SQL · Python",
+    hero_cta_book: "Reserve a 30-min call →",
+    hero_cta_proj: "Explore Systems ↓",
+    hero_cta_cv: "CV (PDF) ↓",
+    arc_name: "Mahmoud Basha",
+    arc_role: "Lead Data Analyst",
     hero_hint: "↓ SCROLL",
     vp_tag: "What Data Becomes",
     vp_title: "From raw numbers to real business moves.",
@@ -163,50 +140,98 @@ const I18N = {
     vp3_desc: "Every dashboard, forecast, and KPI framework ends with a clear commercial next step to grow revenue and margin.",
     proj_tag: "Selected Work · 10 Systems",
     proj_title: "Real work. Real systems.",
+    pf_all: "All Systems (10)",
+    pf_ent: "Enterprise BI (4)",
+    pf_exp: "Retail & Exploratory (6)",
+    cat_enterprise: "Enterprise BI",
+    cat_exploratory: "Retail & Exploratory",
     proj_case_btn: "View Case Study ↗",
     stat_1: "Projects & Dashboards",
     stat_2_val: "All",
     stat_2: "Industries · Partnered with 25+ companies across diverse fields",
     stat_3: "Years in BI & Freelance",
+    ind_tag: "Industries & Domains · 25+ Companies",
+    ind_1: "Architecture & Engineering",
+    ind_2: "Finance & Receivables",
+    ind_3: "E-Commerce & Retail",
+    ind_4: "Performance Marketing",
+    ind_5: "Sales & Commercial Ops",
+    ind_6: "Supply Chain & Inventory",
     tl_title: "From learning the tools to leading with them.",
+    tl_r1_t: "Lead Data Analyst",
+    tl_r1_m: "PLANSEE Design Studio · 01/2026 → Present",
     role_1: "Built and led the Data Analytics function, mentoring analysts and defining reporting standards. Designed KPI frameworks and executive dashboards aligned with business strategy.",
+    tl_r2_t: "Senior Data Analyst",
+    tl_r2_m: "PLANSEE Design Studio · 03/2025 – 12/2025",
     role_2: "Developed automated Power BI operational dashboards, reporting databases, and cross-departmental KPI tracking systems, delivering root-cause analyses and actionable insights.",
+    tl_r3_t: "Data Analyst Instructor",
+    tl_r3_m: "Data Chart · 02/2024 → Present",
     role_3: "Delivered practical training in SQL, Excel, Power BI, Statistics, and Data Analysis while mentoring students through real-world analytics projects and business case studies.",
+    tl_r4_t: "Data Analyst — Sales Management",
+    tl_r4_m: "ELEMPRATOR · 12/2023 – 01/2025",
     role_4: "Analyzed sales performance and customer trends to support business growth, building sales dashboards, demand forecasts, and management reports to uncover revenue opportunities.",
+    tl_r5_t: "Freelance Data Analyst & BI Consultant",
+    tl_r5_m: "8+ Years · Global Platforms & Consulting",
     role_5: "Delivered end-to-end BI dashboards, financial models, and automated reporting pipelines across international platforms and strategic consulting engagements.",
+    cert_tag: "Credentials & Training",
+    cert_title: "Backed by accredited foundations.",
+    cert_sub: "Continuous technical grounding across machine learning, statistics, data analytics, and commercial quality standards.",
+    cert_1_t: "Data Analysis",
+    cert_1_d: "Enterprise analytics workflows, data preparation, and business insight delivery.",
+    cert_2_t: "Machine Learning",
+    cert_2_d: "Supervised & unsupervised learning, predictive modeling, and statistical optimization.",
+    cert_3_t: "Data Analysis",
+    cert_3_d: "End-to-end exploratory analysis, Python & SQL pipelines, and executive visual storytelling.",
+    cert_4_org: "Ministry of Youth & Sports",
+    cert_4_t: "AI & Machine Learning",
+    cert_4_d: "Applied artificial intelligence foundations and practical predictive model building.",
+    cert_5_t: "Statistics & Spreadsheet",
+    cert_5_d: "Statistical inference, business modeling, and advanced spreadsheet automation.",
+    cert_6_t: "Marketing & Quality Control",
+    cert_6_d: "Commercial marketing strategy, KPI quality governance, and performance tracking.",
     ct_tag: "Your Turn",
     ct_title: "Let's turn your numbers into a clear plan.",
     ct_sub: "Book a focused 30-minute 1-on-1 consulting call or send your project challenge directly below.",
     rb_badge: "1-on-1 Advisory · 30 Min",
     rb_title: "Reserve a 30-minute consulting call",
-    rb_desc: "Pick an open date and 30-minute time slot on my interactive calendar.",
+    rb_desc: "Pick an open date and 30-minute time slot synced live with Google Calendar & Meet.",
     rb_btn: "Reserve a 30-min call →",
     f_service: "What do you need?",
+    opt_pbi: "Power BI Models & Reports",
+    opt_kpi: "KPI Frameworks & Tracking",
+    opt_sales: "Sales Analysis & Forecasting",
+    opt_auto: "Automation & Internal Tools",
+    opt_cons: "1-on-1 Data & BI Consulting",
     f_name: "Your Name / Company",
     f_email: "Email Address",
     f_msg: "Tell me about your data challenge",
+    ph_name: "e.g. Ahmed Hassan",
+    ph_email: "name@company.com",
+    ph_msg: "Brief overview of your goals, tools, or timeline...",
     f_send: "Send Request →",
+    footer_note: "© 2026 Mahmoud Basha · Lead Data Analyst",
+    lab_title: "Interactive Data Analyst Lab",
+    lab_tab_sim: "What-If Forecast",
+    lab_tab_dax: "DAX Engine",
+    lab_tab_sql: "SQL Pipeline",
+    lab_k1: "Proj. Revenue",
+    lab_k2: "Net Profit",
+    lab_k3: "vs. Target",
+    lab_s1: "Growth Acceleration",
+    lab_s2: "Target Operating Margin",
+    lab_copy: "Copy",
+    lab_copied: "Copied!",
     ab_tag: "About Me",
     ab_title: "I connect the numbers to the people who act on them.",
     ab_p1: "I'm <strong>Mahmoud Fathi Ismael Basha</strong>, based in <strong>Ain Shams, Cairo, Egypt</strong> — a Lead Data Analyst with a BSc in <strong>Statistics</strong> from the <strong>Faculty of Science, Tanta University</strong> (2018–2022), backed by <strong>8+ years</strong> of freelance analytics &amp; consulting experience.",
     ab_p2: "I lead analytics at <strong>PLANSEE Design Studio</strong>, building the semantic models, KPI frameworks, and executive dashboards leadership uses to run projects, teams, marketing, and cash.",
     ab_cv: "Download CV (PDF) ↓",
-    bk_tag: "1-on-1 Advisory · 30 Minutes",
-    bk_title: "Reserve a 30-Minute Consulting Call",
-    leg_avail: "Available",
-    leg_sel: "Selected",
-    leg_off: "Unavailable",
-    bk_slots_tag: "30-Min Slots (Cairo, GMT+2)",
-    bk_pick_hint: "Pick an available date & time slot above.",
-    bk_name_lbl: "Your Name / Company Name",
-    bk_email_lbl: "Email Address",
-    bk_topic_lbl: "Topic",
-    bk_confirm_btn: "Confirm Booking ✓",
-    bk_ics: "⬇ Download .ics",
     cs_chal: "01 · Business Challenge",
     cs_arch: "02 · Technical Architecture",
     cs_imp: "03 · Measurable Impact",
-    ai_bubble: "Hi! Ask me anything from Mahmoud's CV — nearest free slot, booking a call, age, experience, or certs."
+    ai_head: "● MAHMOUD'S AI GUIDE",
+    ai_pill: "Ask AI ✦",
+    ai_bubble: "Hi! Paste a job description to check match %, describe a project need, or ask anything from Mahmoud's CV."
   },
   ar: {
     nav_lab: "⚡ مختبر البيانات التفاعلي",
@@ -215,7 +240,8 @@ const I18N = {
     nav_projects: "03 · المشاريع (10)",
     nav_impact: "04 · الإنجازات",
     nav_exp: "05 · الخبرات",
-    nav_contact: "06 · تواصل",
+    nav_certs: "06 · الشهادات",
+    nav_contact: "07 · تواصل",
     nav_about: "عن محمود",
     hero_tag: "قائد تحليل البيانات · القاهرة",
     hero_h1_a: "بيانات تصنع",
@@ -224,6 +250,11 @@ const I18N = {
     hero_sub: "أحوّل البيانات التشغيلية المعقدة إلى أنظمة Power BI تنفيذية، ونماذج تنبؤ، وتقارير مؤتمتة تساعد الإدارة على اتخاذ قرارات واثقة.",
     hero_m1: "أكثر من 8 سنوات خبرة واستشارات",
     hero_m2: "Power BI · DAX · SQL · Python",
+    hero_cta_book: "احجز مكالمة 30 دقيقة ←",
+    hero_cta_proj: "استعرض المشاريع ↓",
+    hero_cta_cv: "تحميل الـ CV ↓",
+    arc_name: "محمود باشا",
+    arc_role: "قائد تحليل البيانات",
     hero_hint: "↓ اسحب للأسفل",
     vp_tag: "قيمة البيانات",
     vp_title: "من أرقام خام إلى خطوات تجارية واضحة.",
@@ -239,57 +270,108 @@ const I18N = {
     vp3_desc: "كل لوحة تحكم ونموذج تنبؤ ينتهي بخطوة عملية واضحة لزيادة الإيرادات وتحسين الهامش.",
     proj_tag: "أعمال مختارة · 10 أنظمة",
     proj_title: "شغل حقيقي. أنظمة فعلية.",
+    pf_all: "كل المشاريع (10)",
+    pf_ent: "أنظمة مؤسسية (4)",
+    pf_exp: "تجزئة واستكشافية (6)",
+    cat_enterprise: "نظام مؤسسي",
+    cat_exploratory: "تحليل تجزئة واستكشافي",
     proj_case_btn: "تفاصيل المشروع ↗",
     stat_1: "مشروع ولوحة تحكم",
     stat_2_val: "كل",
     stat_2: "التخصصات · شراكة مع أكثر من 25 شركة في مجالات متنوعة",
     stat_3: "سنوات في BI والفريلانس",
+    ind_tag: "القطاعات والمجالات · أكثر من 25 شركة",
+    ind_1: "الهندسة والتصميم الداخلي",
+    ind_2: "المالية والتحصيل والمديونيات",
+    ind_3: "التجارة الإلكترونية والتجزئة",
+    ind_4: "التسويق الرقمي والإعلانات",
+    ind_5: "المبيعات والعمليات التجارية",
+    ind_6: "سلاسل الإمداد والمخزون",
     tl_title: "من إتقان الأدوات إلى القيادة بها.",
+    tl_r1_t: "قائد فريق تحليل البيانات (Lead Data Analyst)",
+    tl_r1_m: "PLANSEE Design Studio · 01/2026 ← الآن",
     role_1: "تأسيس وقيادة قسم تحليل البيانات، وتوجيه فريق المحللين ووضع معايير التقارير. تصميم منظومات الـ KPIs ولوحات التحكم التنفيذية لدعم التخطيط الاستراتيجي للإدارة العليا.",
+    tl_r2_t: "محلل بيانات أول (Senior Data Analyst)",
+    tl_r2_m: "PLANSEE Design Studio · 03/2025 – 12/2025",
     role_2: "تطوير لوحات Power BI التشغيلية وأتمتة التقارير وقواعد البيانات عبر الأقسام، وتحديد ومراقبة مؤشرات الأداء وإجراء تحليلات الأسباب الجذرية لتقديم توصيات عملية.",
+    tl_r3_t: "محاضر تحليل بيانات (Data Analyst Instructor)",
+    tl_r3_m: "Data Chart · 02/2024 ← الآن",
     role_3: "تقديم تدريب عملي في SQL و Excel و Power BI والإحصاء وتحليل البيانات، وتوجيه الطلاب في تنفيذ مشاريع تحليلية ودراسات حالة تجارية واقعية.",
+    tl_r4_t: "محلل بيانات — إدارة المبيعات",
+    tl_r4_m: "ELEMPRATOR · 12/2023 – 01/2025",
     role_4: "تحليل أداء المبيعات وسلوك العملاء لدعم النمو، وبناء لوحات المبيعات ونماذج التنبؤ وتقارير الإدارة لتحديد فرص زيادة الإيرادات.",
+    tl_r5_t: "محلل بيانات ومستشار BI مستقل",
+    tl_r5_m: "أكثر من 8 سنوات · منصات عالمية واستشارات",
     role_5: "تنفيذ لوحات تحكم متكاملة ونماذج مالية وخطوط تقارير مؤتمتة عبر منصات عالمية ومشاريع استشارية متنوعة.",
+    cert_tag: "الشهادات والاعتمادات",
+    cert_title: "أساس علمي واعتمادات دولية.",
+    cert_sub: "تطوير تقني مستمر في تعلم الآلة، الإحصاء، تحليل البيانات، ومعايير الجودة التجارية.",
+    cert_1_t: "تحليل البيانات (Data Analysis)",
+    cert_1_d: "منهجيات التحليل المؤسسي وتجهيز البيانات وتقديم رؤى تدعم القرار.",
+    cert_2_t: "تعلم الآلة (Machine Learning)",
+    cert_2_d: "نماذج التعلم الخاضع وغير الخاضع للإشراف والتنبؤ الإحصائي والتحسين.",
+    cert_3_t: "تحليل البيانات (Data Analysis)",
+    cert_3_d: "التحليل الاستكشافي وبناء خطوط Python و SQL وسرد القصص بالبيانات.",
+    cert_4_org: "وزارة الشباب والرياضة",
+    cert_4_t: "الذكاء الاصطناعي وتعلم الآلة",
+    cert_4_d: "أساسيات الذكاء الاصطناعي التطبيقي وبناء النماذج التنبؤية العملية.",
+    cert_5_t: "الإحصاء وجداول البيانات",
+    cert_5_d: "الاستدلال الإحصائي والنمذجة التجارية وأتمتة الجداول المتقدمة.",
+    cert_6_t: "التسويق ومراقبة الجودة",
+    cert_6_d: "استراتيجيات التسويق التجاري وحوكمة مؤشرات الأداء ومراقبة الجودة.",
     ct_tag: "ابدأ الآن",
     ct_title: "خلّينا نحول أرقامك لخطة واضحة.",
     ct_sub: "احجز مكالمة استشارية 30 دقيقة أو ابعت تفاصيل مشروعك مباشرة.",
     rb_badge: "استشارة فردية · 30 دقيقة",
     rb_title: "احجز مكالمة استشارية (30 دقيقة)",
-    rb_desc: "اختر اليوم والميعاد المناسب ليك من الكالندر التفاعلي.",
+    rb_desc: "اختر اليوم والميعاد المناسب ليك من الكالندر المربوط مباشرة بـ Google Calendar و Meet.",
     rb_btn: "احجز مكالمة 30 دقيقة ←",
     f_service: "نوع الخدمة المطلوبة",
+    opt_pbi: "نماذج وتقارير Power BI",
+    opt_kpi: "بناء ومتابعة منظومات KPIs",
+    opt_sales: "تحليل المبيعات والتنبؤ بالطلب",
+    opt_auto: "أتمتة التقارير والأدوات الداخلية",
+    opt_cons: "استشارة فردية في البيانات و BI",
     f_name: "الاسم / اسم الشركة",
     f_email: "البريد الإلكتروني",
     f_msg: "تفاصيل التحدي أو المشروع",
+    ph_name: "مثال: أحمد حسن",
+    ph_email: "name@company.com",
+    ph_msg: "نبذة مختصرة عن أهدافك أو الأدوات المستخدمة أو الجدول الزمني...",
     f_send: "إرسال الطلب ←",
+    footer_note: "© 2026 محمود باشا · قائد تحليل البيانات",
+    lab_title: "مختبر البيانات التفاعلي",
+    lab_tab_sim: "محاكاة التوقعات",
+    lab_tab_dax: "محرك DAX",
+    lab_tab_sql: "استعلام SQL",
+    lab_k1: "الإيراد المتوقع",
+    lab_k2: "صافي الربح",
+    lab_k3: "مقابل المستهدف",
+    lab_s1: "معدل تسارع النمو",
+    lab_s2: "هامش الربح التشغيلي المستهدف",
+    lab_copy: "نسخ",
+    lab_copied: "تم النسخ!",
     ab_tag: "عني",
     ab_title: "أربط الأرقام بالأشخاص الذين يتخذون القرار.",
     ab_p1: "أنا <strong>محمود فتحي إسماعيل باشا</strong>، مقيم في <strong>عين شمس، القاهرة، مصر</strong> — قائد فريق تحليل بيانات حاصل على بكالوريوس العلوم في <strong>الإحصاء</strong> من <strong>جامعة طنطا</strong> (2018–2022)، بخبرة تتجاوز <strong>8 سنوات</strong> في تحليل البيانات والاستشارات.",
     ab_p2: "أقود قسم تحليل البيانات في <strong>PLANSEE Design Studio</strong>، حيث أبني النماذج الدلالية ومنظومات الـ KPIs ولوحات التحكم التنفيذية للإدارة العليا.",
     ab_cv: "تحميل الـ CV (PDF) ↓",
-    bk_tag: "استشارة 1-on-1 · 30 دقيقة",
-    bk_title: "احجز مكالمة استشارية (30 دقيقة)",
-    leg_avail: "متاح",
-    leg_sel: "مختار",
-    leg_off: "غير متاح",
-    bk_slots_tag: "مواعيد 30 دقيقة (توقيت القاهرة)",
-    bk_pick_hint: "اختر يوماً متاحاً وميعاداً من الأعلى.",
-    bk_name_lbl: "الاسم / اسم الشركة",
-    bk_email_lbl: "البريد الإلكتروني",
-    bk_topic_lbl: "موضوع المكالمة",
-    bk_confirm_btn: "تأكيد الحجز ✓",
-    bk_ics: "⬇ تحميل دعوة الكالندر (.ics)",
     cs_chal: "01 · التحدي التجاري",
     cs_arch: "02 · البناء التقني",
     cs_imp: "03 · الأثر والنتائج",
-    ai_bubble: "أهلاً بك! اسألني عن أقرب ميعاد فاضي، احجز كول، أو اسأل عن أي تفصيلة في الـ CV."
+    ai_head: "● مساعد محمود الذكي",
+    ai_pill: "اسأل الذكاء ✦",
+    ai_bubble: "أهلاً بك! الصق وصف وظيفة لمعرفة نسبة التطابق، أو اشرح مشروعك عشان أرشحلك الحل المناسب."
   }
 };
 
-function applySiteLanguage(lang) {
+function applySiteLanguage(lang, persist = true) {
   siteLang = lang;
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  if (persist) {
+    try { localStorage.setItem('mb_lang', lang); } catch (e) {}
+  }
   const btn = $('#siteLangBtn');
   if (btn) btn.textContent = lang === 'ar' ? 'EN' : 'عربي';
 
@@ -298,12 +380,21 @@ function applySiteLanguage(lang) {
     const k = el.getAttribute('data-i18n');
     if (dict[k]) el.innerHTML = dict[k];
   });
+  $$('[data-i18n-ph]').forEach(el => {
+    const k = el.getAttribute('data-i18n-ph');
+    if (dict[k]) el.setAttribute('placeholder', dict[k]);
+  });
 
   if (typeof chatLang !== 'undefined' && chatLang !== lang) {
     chatLang = lang;
     if (typeof renderChatUI === 'function' && chatInitialized) renderChatUI(true);
   }
   updateCfCaption();
+  if (activeCaseStudyIdx !== null && $('#fsModal')?.classList.contains('open')) {
+    populateCaseStudyText(activeCaseStudyIdx);
+  }
+  updateLabSim();
+  updateOnScroll();
 }
 
 if ($('#siteLangBtn')) {
@@ -312,19 +403,26 @@ if ($('#siteLangBtn')) {
   });
 }
 
-/* ===== 3. TOP-LEFT CIRCULAR MENU & MODALS ===== */
+/* ===== 3. TOP-LEFT CIRCULAR MENU, MODALS & LIVE CAL.COM BOOKING ===== */
 const circleMenuBtn = $('#circleMenuBtn');
 const circleDropdown = $('#circleDropdown');
+
+function closeMenuDropdown() {
+  if (circleMenuBtn) {
+    circleMenuBtn.classList.remove('open');
+    circleMenuBtn.setAttribute('aria-expanded', 'false');
+  }
+  if (circleDropdown) circleDropdown.classList.remove('open');
+}
+
 if (circleMenuBtn && circleDropdown) {
   circleMenuBtn.addEventListener('click', e => {
     e.stopPropagation();
-    circleMenuBtn.classList.toggle('open');
-    circleDropdown.classList.toggle('open');
+    const isOpen = circleDropdown.classList.toggle('open');
+    circleMenuBtn.classList.toggle('open', isOpen);
+    circleMenuBtn.setAttribute('aria-expanded', String(isOpen));
   });
-  document.addEventListener('click', () => {
-    circleMenuBtn.classList.remove('open');
-    circleDropdown.classList.remove('open');
-  });
+  document.addEventListener('click', closeMenuDropdown);
 }
 
 function openModal(id) {
@@ -334,9 +432,25 @@ function openModal(id) {
 function closeModal(id) {
   const m = $(id);
   if (m) m.classList.remove('open');
+  if (id === '#fsModal') activeCaseStudyIdx = null;
 }
 
-if ($('#openLabModalBtn')) $('#openLabModalBtn').addEventListener('click', () => openModal('#labModal'));
+function openBookingModal() {
+  if (typeof chatPanel !== 'undefined' && chatPanel) chatPanel.classList.remove('open');
+  if (typeof window.Cal === 'function') {
+    try {
+      window.Cal("modal", {
+        calLink: CAL_LINK_SLUG,
+        config: { layout: "month_view", theme: "dark" }
+      });
+      return;
+    } catch (e) {}
+  }
+  window.open(CAL_DIRECT_URL, "_blank", "noopener,noreferrer");
+}
+window.openBookingModal = openBookingModal;
+
+if ($('#openLabModalBtn')) $('#openLabModalBtn').addEventListener('click', () => { closeMenuDropdown(); openModal('#labModal'); });
 if ($('#closeLabModal')) $('#closeLabModal').addEventListener('click', () => closeModal('#labModal'));
 if ($('#labModal')) $('#labModal').addEventListener('click', e => { if (e.target.id === 'labModal') closeModal('#labModal'); });
 
@@ -345,237 +459,13 @@ if ($('#closeAboutModal')) $('#closeAboutModal').addEventListener('click', () =>
 if ($('#aboutModal')) $('#aboutModal').addEventListener('click', e => { if (e.target.id === 'aboutModal') closeModal('#aboutModal'); });
 if ($('#aboutToReserve')) $('#aboutToReserve').addEventListener('click', () => { closeModal('#aboutModal'); openBookingModal(); });
 
-if ($('#openBookingBtn')) $('#openBookingBtn').addEventListener('click', () => openBookingModal());
-if ($('#closeBookingModal')) $('#closeBookingModal').addEventListener('click', () => closeModal('#bookingModal'));
-if ($('#bookingModal')) $('#bookingModal').addEventListener('click', e => { if (e.target.id === 'bookingModal') closeModal('#bookingModal'); });
+if ($('#heroBookBtn')) $('#heroBookBtn').addEventListener('click', openBookingModal);
+if ($('#openBookingBtn')) $('#openBookingBtn').addEventListener('click', openBookingModal);
 
 if ($('#closeFsModal')) $('#closeFsModal').addEventListener('click', () => { closeModal('#fsModal'); startCfAuto(); });
 if ($('#fsModal')) $('#fsModal').addEventListener('click', e => { if (e.target.id === 'fsModal') { closeModal('#fsModal'); startCfAuto(); } });
 
-/* ===== 4. STEALTH KEY & MANAGER ROLE MODAL (ALL DAYS OR SPECIFIC DATES) ===== */
-let mgrSelectedDate = null;
-
-function openKeyPrompt() {
-  const inp = $('#ownerKeyInput');
-  const err = $('#keyErrorMsg');
-  if (inp) inp.value = '';
-  if (err) { err.style.display = 'none'; err.textContent = ''; }
-  openModal('#keyPromptModal');
-  setTimeout(() => { if (inp) inp.focus(); }, 60);
-}
-
-if ($('#openKeyPromptBtn')) $('#openKeyPromptBtn').addEventListener('click', openKeyPrompt);
-if ($('#closeKeyPromptBtn')) $('#closeKeyPromptBtn').addEventListener('click', () => closeModal('#keyPromptModal'));
-if ($('#keyPromptModal')) $('#keyPromptModal').addEventListener('click', e => { if (e.target.id === 'keyPromptModal') closeModal('#keyPromptModal'); });
-
-async function sha256Hex(str) {
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
-  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-}
-
-if ($('#ownerKeyForm')) {
-  $('#ownerKeyForm').addEventListener('submit', async e => {
-    e.preventDefault();
-    const val = ($('#ownerKeyInput').value || '').trim();
-    let ok = false;
-    try {
-      const h = await sha256Hex(val);
-      ok = (h === OWNER_KEY_HASH);
-    } catch (errCrypto) {}
-    if (ok) {
-      closeModal('#keyPromptModal');
-      openManagerModal();
-    } else {
-      const err = $('#keyErrorMsg');
-      err.style.display = 'block';
-      err.textContent = 'Invalid access key.';
-    }
-  });
-}
-
-function openManagerModal() {
-  mgrSelectedDate = selDate || toKey(today.getFullYear(), today.getMonth(), today.getDate());
-  const picker = $('#mgrDatePicker');
-  if (picker) picker.value = mgrSelectedDate;
-  renderManagerAllDays();
-  renderManagerSpecificDate();
-  renderBookingsLog();
-  openModal('#managerModal');
-}
-
-if ($('#closeManagerModal')) $('#closeManagerModal').addEventListener('click', () => closeModal('#managerModal'));
-if ($('#managerModal')) $('#managerModal').addEventListener('click', e => { if (e.target.id === 'managerModal') closeModal('#managerModal'); });
-
-$$('[data-mgr-tab]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    $$('[data-mgr-tab]').forEach(b => b.classList.remove('active'));
-    $$('.mgr-panel').forEach(p => p.classList.remove('active'));
-    btn.classList.add('active');
-    const panel = $(`#mgr-tab-${btn.dataset.mgrTab}`);
-    if (panel) panel.classList.add('active');
-  });
-});
-
-function renderManagerAllDays() {
-  const wkRow = $('#mgrWeekdaysRow');
-  const slotsWrap = $('#mgrAllSlotsGrid');
-  if (!wkRow || !slotsWrap) return;
-
-  const dayLabels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  wkRow.innerHTML = '';
-  dayLabels.forEach((lbl, idx) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'wk-pill' + (sched.workingDays.includes(idx) ? ' on' : '');
-    b.textContent = lbl;
-    b.addEventListener('click', () => {
-      if (sched.workingDays.includes(idx)) sched.workingDays = sched.workingDays.filter(d => d !== idx);
-      else sched.workingDays.push(idx);
-      saveSched();
-      renderManagerAllDays();
-      renderCal(); renderSlots();
-    });
-    wkRow.appendChild(b);
-  });
-
-  slotsWrap.innerHTML = '';
-  sched.customSlotsPool.forEach(slot => {
-    const isActive = sched.defaultSlots.includes(slot);
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'slot-btn' + (isActive ? ' selected' : ' blocked');
-    b.style.cursor = 'pointer';
-    b.style.opacity = isActive ? '1' : '0.45';
-    b.textContent = slot;
-    b.addEventListener('click', () => {
-      if (sched.defaultSlots.includes(slot)) {
-        sched.defaultSlots = sched.defaultSlots.filter(s => s !== slot);
-      } else {
-        sched.defaultSlots.push(slot);
-        sched.defaultSlots.sort((a, z) => ALL_POSSIBLE_SLOTS.indexOf(a) - ALL_POSSIBLE_SLOTS.indexOf(z));
-      }
-      saveSched();
-      renderManagerAllDays();
-      renderSlots();
-    });
-    slotsWrap.appendChild(b);
-  });
-}
-
-if ($('#mgrAddSlotBtn')) {
-  $('#mgrAddSlotBtn').addEventListener('click', () => {
-    const inp = $('#mgrNewSlotInput');
-    const val = (inp.value || '').trim().toUpperCase();
-    if (!val) return;
-    if (!sched.customSlotsPool.includes(val)) sched.customSlotsPool.push(val);
-    if (!sched.defaultSlots.includes(val)) sched.defaultSlots.push(val);
-    inp.value = '';
-    saveSched();
-    renderManagerAllDays();
-    renderSlots();
-  });
-}
-
-function renderManagerSpecificDate() {
-  const badge = $('#mgrSpecificDayBadge');
-  const grid = $('#mgrSpecificSlotsGrid');
-  if (!mgrSelectedDate || !grid) return;
-
-  const [y, m, d] = mgrSelectedDate.split('-').map(Number);
-  const dt = new Date(y, m - 1, d);
-  const open = isDateOpen(mgrSelectedDate, dt.getDay());
-
-  if (badge) {
-    badge.textContent = open ? 'Day Open' : 'Day Closed';
-    badge.className = 'cf-badge' + (open ? ' teal' : '');
-  }
-
-  grid.innerHTML = '';
-  sched.defaultSlots.forEach(slot => {
-    const isBlocked = (sched.blockedSlotsByDate[mgrSelectedDate] || []).includes(slot) || (sched.bookedSlotsByDate[mgrSelectedDate] || []).includes(slot);
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'slot-btn' + (isBlocked ? ' mgr-blocked' : '');
-    b.textContent = slot;
-    b.addEventListener('click', () => {
-      if (!sched.blockedSlotsByDate[mgrSelectedDate]) sched.blockedSlotsByDate[mgrSelectedDate] = [];
-      const arr = sched.blockedSlotsByDate[mgrSelectedDate];
-      if (arr.includes(slot)) sched.blockedSlotsByDate[mgrSelectedDate] = arr.filter(s => s !== slot);
-      else arr.push(slot);
-      if (sched.bookedSlotsByDate[mgrSelectedDate]) {
-        sched.bookedSlotsByDate[mgrSelectedDate] = sched.bookedSlotsByDate[mgrSelectedDate].filter(s => s !== slot);
-      }
-      saveSched();
-      renderManagerSpecificDate();
-      renderSlots();
-    });
-    grid.appendChild(b);
-  });
-}
-
-if ($('#mgrDatePicker')) {
-  $('#mgrDatePicker').addEventListener('change', e => {
-    mgrSelectedDate = e.target.value;
-    renderManagerSpecificDate();
-  });
-}
-
-if ($('#mgrToggleDayStatusBtn')) {
-  $('#mgrToggleDayStatusBtn').addEventListener('click', () => {
-    if (!mgrSelectedDate) return;
-    const [y, m, d] = mgrSelectedDate.split('-').map(Number);
-    const dt = new Date(y, m - 1, d);
-    const open = isDateOpen(mgrSelectedDate, dt.getDay());
-    if (open) {
-      sched.extraOpenDates = sched.extraOpenDates.filter(x => x !== mgrSelectedDate);
-      if (!sched.blockedDates.includes(mgrSelectedDate)) sched.blockedDates.push(mgrSelectedDate);
-    } else {
-      sched.blockedDates = sched.blockedDates.filter(x => x !== mgrSelectedDate);
-      if (!sched.workingDays.includes(dt.getDay()) && !sched.extraOpenDates.includes(mgrSelectedDate)) {
-        sched.extraOpenDates.push(mgrSelectedDate);
-      }
-    }
-    saveSched();
-    renderManagerSpecificDate();
-    renderCal(); renderSlots();
-  });
-}
-
-if ($('#mgrCopyConfigBtn')) {
-  $('#mgrCopyConfigBtn').addEventListener('click', () => {
-    const code = `const DEFAULT_SCHEDULE_CONFIG = ${JSON.stringify(sched, null, 2)};`;
-    navigator.clipboard.writeText(code).then(() => {
-      $('#mgrCopyConfigBtn').textContent = '✓ Copied!';
-      setTimeout(() => { $('#mgrCopyConfigBtn').textContent = '📋 Copy Config for GitHub'; }, 2000);
-    });
-  });
-}
-if ($('#mgrClearBookingsBtn')) {
-  $('#mgrClearBookingsBtn').addEventListener('click', () => {
-    sched.bookedSlotsByDate = {};
-    saveSched();
-    renderManagerSpecificDate();
-    renderSlots();
-  });
-}
-if ($('#mgrResetAllBtn')) {
-  $('#mgrResetAllBtn').addEventListener('click', () => {
-    sched = JSON.parse(JSON.stringify(DEFAULT_SCHEDULE_CONFIG));
-    saveSched();
-    renderManagerAllDays();
-    renderManagerSpecificDate();
-    renderCal(); renderSlots();
-  });
-}
-if ($('#mgrSaveCloseBtn')) {
-  $('#mgrSaveCloseBtn').addEventListener('click', () => {
-    saveSched();
-    renderCal(); renderSlots();
-    closeModal('#managerModal');
-  });
-}
-
-/* ===== 5. 60FPS GPU SCROLL ENGINE ===== */
+/* ===== 4. 60FPS GPU SCROLL ENGINE (LTR + RTL SAFE) ===== */
 const barsEl = $('#bars');
 const barHeights = [];
 if (barsEl) {
@@ -604,6 +494,7 @@ function countNum(el) {
   })(t0);
 }
 
+const statEls = $$('#stats .n[data-to]');
 const io = new IntersectionObserver(entries => {
   entries.forEach(x => {
     if (x.isIntersecting) {
@@ -611,7 +502,7 @@ const io = new IntersectionObserver(entries => {
       if (x.target.dataset.to) countNum(x.target);
     }
   });
-}, { threshold: 0.35 });
+}, { threshold: 0.05 });
 $$('.rv, #stats .n[data-to], .st').forEach(e => io.observe(e));
 
 const prog = el => {
@@ -649,11 +540,18 @@ function updateOnScroll() {
     heroCopy.style.transform = `translate3d(0, ${(-fadeOut * 36).toFixed(1)}px, 0)`;
     heroCopy.style.opacity = (1 - fadeOut * 0.85).toFixed(3);
 
-    const arcX = ((1 - splitT) * 105).toFixed(1);
+    const dirSign = siteLang === 'ar' ? -1 : 1;
+    const arcX = (dirSign * (1 - splitT) * 105).toFixed(1);
     portraitArc.style.transform = `translate3d(${arcX}%, 0, 0)`;
     portraitArc.style.opacity = (splitT * (1 - fadeOut)).toFixed(3);
   }
   if (hint) hint.style.opacity = cl(1 - p * 4).toFixed(2);
+
+  for (let i = 0; i < statEls.length; i++) {
+    if (!statEls[i].done && statEls[i].getBoundingClientRect().top < innerHeight * 0.96) {
+      countNum(statEls[i]);
+    }
+  }
 
   const rail = $('#rail'), fill = $('#fill');
   if (rail && fill) {
@@ -680,7 +578,7 @@ window.addEventListener('scroll', () => {
 }, { passive: true });
 updateOnScroll();
 
-/* ===== 6. ALL 10 ORIGINAL PROJECTS + NATIVE VISUALS + CASE STUDIES ===== */
+/* ===== 5. ALL 10 PROJECTS (ENTERPRISE FIRST) + BILINGUAL CASE STUDIES ===== */
 function makeNativeRadar2026() {
   return `<div class="pbi-scaler"><div class="pbi-canvas">
     <div class="pbi-topbar"><div style="font-weight:800;font-size:15px;">Executive Radar — Contracts &amp; Clients 2026</div><div style="font-size:11px;color:#F7DC94;font-family:JetBrains Mono;">362 PROJECTS · LIVE CEO VIEW</div></div>
@@ -792,10 +690,10 @@ function makeNativeOperations() {
       </div>
       <div class="pbi-panel"><div class="pbi-panel-title"><span>High-Risk Delay Watchlist</span><span style="color:#F43F5E;">Deviation Model</span></div>
         <table class="pbi-table"><thead><tr><th>Project ID</th><th>Lead</th><th>Done</th><th>Est. Delay</th></tr></thead><tbody>
-          <tr><td>PS-2026-041</td><td class="blur-name">Eng. Karim M.</td><td>72%</td><td style="color:#F43F5E;font-weight:700;">+19 Days</td></tr>
-          <tr><td>PS-2026-089</td><td class="blur-name">Eng. Salma A.</td><td>85%</td><td style="color:#D9AE4F;font-weight:700;">+8 Days</td></tr>
-          <tr><td>PS-2026-104</td><td class="blur-name">Eng. Tarek H.</td><td>91%</td><td style="color:#2DD4BF;font-weight:700;">+2 Days</td></tr>
-          <tr><td>PS-2026-118</td><td class="blur-name">Eng. Omar S.</td><td>64%</td><td style="color:#F43F5E;font-weight:700;">+15 Days</td></tr>
+          <tr><td>PS-2026-041</td><td class="blur-name">Eng. Lead A</td><td>72%</td><td style="color:#F43F5E;font-weight:700;">+19 Days</td></tr>
+          <tr><td>PS-2026-089</td><td class="blur-name">Eng. Lead B</td><td>85%</td><td style="color:#D9AE4F;font-weight:700;">+8 Days</td></tr>
+          <tr><td>PS-2026-104</td><td class="blur-name">Eng. Lead C</td><td>91%</td><td style="color:#2DD4BF;font-weight:700;">+2 Days</td></tr>
+          <tr><td>PS-2026-118</td><td class="blur-name">Eng. Lead D</td><td>64%</td><td style="color:#F43F5E;font-weight:700;">+15 Days</td></tr>
         </tbody></table>
       </div>
     </div>
@@ -804,135 +702,265 @@ function makeNativeOperations() {
 
 const PROJECTS = [
   {
-    title: "Executive Radar — Contracts & Clients 2026",
-    tool: "Power BI · DAX · Arabic Executive UI",
-    desc: "CEO radar monitoring 362 total projects, 464.29M total contract value, 27.62M AR receivables, 21 execution-without-contract alerts, and account manager risk scoring.",
+    category: "enterprise",
     img: "555726.jpg",
-    masks: [{ left: "4%", top: "30%", width: "8%", height: "25%" }, { left: "11%", top: "64%", width: "26%", height: "31%" }],
     native: makeNativeRadar2026,
-    challenge: "Leadership lacked unified visibility across 362 active contracts, uncontracted site executions, and overdue receivables per account manager.",
-    arch: "Star-schema Power BI semantic model with custom DAX risk-scoring measures, dynamic status buckets, and automated Notion/ERP ingestion.",
-    impact: "Flagged 21 execution-without-contract risks immediately and gave the CEO real-time control over 464.29M EGP in contract value."
+    en: {
+      title: "Executive Radar — Contracts & Clients 2026",
+      tool: "Power BI · DAX · Arabic Executive UI",
+      desc: "CEO radar monitoring 362 total projects, 464.29M total contract value, 27.62M AR receivables, 21 execution-without-contract alerts, and account manager risk scoring.",
+      challenge: "Leadership lacked unified visibility across 362 active contracts, uncontracted site executions, and overdue receivables per account manager.",
+      arch: "Star-schema Power BI semantic model with custom DAX risk-scoring measures, dynamic status buckets, and automated Notion/ERP ingestion.",
+      impact: "Flagged 21 execution-without-contract risks immediately and gave the CEO real-time control over 464.29M EGP in contract value."
+    },
+    ar: {
+      title: "الرادار التنفيذي — العقود والعملاء 2026",
+      tool: "Power BI · DAX · واجهة تنفيذية عربية",
+      desc: "رادار للإدارة العليا يراقب 362 مشروعاً بقيمة عقود 464.29 مليون جنيه، و27.62 مليون مديونيات مستحقة، و21 تنبيه تنفيذ بدون عقد مع تقييم مخاطر لكل مدير حساب.",
+      challenge: "غياب الرؤية الموحدة لدى الإدارة عبر 362 عقداً نشطاً وحالات التنفيذ بدون عقد والمديونيات المتأخرة لكل مدير حساب.",
+      arch: "نموذج Power BI بنظام Star Schema مع معادلات DAX لتقييم المخاطر وتصنيف الحالات التعاقدية وربط تلقائي بالـ ERP.",
+      impact: "اكتشاف 21 حالة تنفيذ بدون عقد فوراً ومنح الرئيس التنفيذي سيطرة لحظية على محفظة عقود بقيمة 464.29 مليون جنيه."
+    }
   },
   {
-    title: "Executive Client & Financial Command Center",
-    tool: "Power BI · Financial Modeling",
-    desc: "Command center tracking 462.4M EGP total contract sales, 94.7% collection rate, -24.3M payable accounts, -3.5M bad-debt exposure, and top 25 client concentration matrix.",
+    category: "enterprise",
     img: "555727.jpg",
-    masks: [{ left: "4%", top: "69%", width: "11%", height: "23%" }, { left: "6%", top: "33%", width: "51%", height: "25%" }],
     native: makeNativeFinance,
-    challenge: "Finance and project teams tracked collections, payables, and client balances across disconnected sheets with delayed bad-debt visibility.",
-    arch: "Unified contract-to-payment ledger model in Power Query & DAX with scatter-matrix outlier detection and project-status waterfall aging.",
-    impact: "Tracked 94.7% collection efficiency across 877 contracts and isolated 73.8% bad-debt concentration to the top 5 accounts."
+    en: {
+      title: "Executive Client & Financial Command Center",
+      tool: "Power BI · Financial Modeling",
+      desc: "Command center tracking 462.4M EGP total contract sales, 94.7% collection rate, -24.3M payable accounts, -3.5M bad-debt exposure, and top 25 client concentration matrix.",
+      challenge: "Finance and project teams tracked collections, payables, and client balances across disconnected sheets with delayed bad-debt visibility.",
+      arch: "Unified contract-to-payment ledger model in Power Query & DAX with scatter-matrix outlier detection and project-status waterfall aging.",
+      impact: "Tracked 94.7% collection efficiency across 877 contracts and isolated 73.8% bad-debt concentration to the top 5 accounts."
+    },
+    ar: {
+      title: "مركز القيادة المالي ومتابعة العملاء",
+      tool: "Power BI · النمذجة المالية",
+      desc: "مركز قيادة يتابع 462.4 مليون جنيه مبيعات تعاقدية، ومعدل تحصيل 94.7%، وحسابات دائنة -24.3 مليون، وديون معدومة -3.5 مليون مع مصفوفة تركّز أعلى 25 عميلاً.",
+      challenge: "تشتت متابعة التحصيلات والمديونيات وأرصدة العملاء عبر ملفات منفصلة بين المالية والمشاريع مع تأخر رصد الديون المتعثرة.",
+      arch: "نموذج دفتر موحد للعقود والمدفوعات باستخدام Power Query و DAX مع مصفوفة رصد الانحرافات وتحليل أعمار المشاريع.",
+      impact: "متابعة كفاءة تحصيل بنسبة 94.7% عبر 877 عقداً وحصر 73.8% من مخاطر الديون المعدومة في أعلى 5 حسابات."
+    }
   },
   {
-    title: "Home Decor — Sales & Payment Analytics",
-    tool: "Power BI · Interactive Slicers",
-    desc: "Retail profitability dashboard analyzing 37K total profit across 500 orders and 17 categories, highlighting COD (43.74%) vs UPI (20.61%) payment share and top cities.",
-    img: "Screenshot_20240308_222848.png",
-    native: () => makeNativeSalesGeneric("Home Decor — Sales & Payment Analytics", "POWER BI · RETAIL PROFITABILITY", [["Total Profit","37K","Across 17 Categories"],["Total Orders","500","Multi-City Fulfillment"],["COD Share","43.74%","Primary Payment Mode"],["UPI Share","20.61%","Digital Checkout"]]),
-    challenge: "Retail management needed clear visibility into sub-category profit margins, regional city demand, and payment-mode preferences.",
-    arch: "Interactive Power BI data model with multi-dimensional slicers by state, payment method, and product sub-category.",
-    impact: "Identified top-performing product lines (Printers & Bookcases) and optimized payment-mode incentives across high-volume cities."
-  },
-  {
-    title: "Vrinda Clothing Studio — Profit & Orders",
-    tool: "Power BI · E-Commerce Analytics",
-    desc: "Full e-commerce performance tracker covering 20M profit, 28.47K orders, 690.61 average profit per unit, gender split, size breakdown, and channel attribution.",
-    img: "Screenshot (9).png",
-    native: () => makeNativeSalesGeneric("Vrinda Clothing Studio — Profit & Orders", "POWER BI · E-COMMERCE TRACKER", [["Total Profit","20M","Net Merchandising Gain"],["Total Orders","28.47K","28.44K Unique Customers"],["Avg Profit / Unit","690.61","Unit Economics KPI"],["Delivered Orders","28,642","Order Fulfillment Health"]]),
-    challenge: "E-commerce leadership needed to evaluate channel ROI (Amazon, Myntra, Flipkart) alongside gender, size, and return-rate patterns.",
-    arch: "Power BI retail analytics report combining order status funnels, demographic trend lines, and unit-profitability gauges.",
-    impact: "Pinpointed highest-converting sizes and top marketplace channels while isolating cancellation and return drivers."
-  },
-  {
-    title: "X Company — National Sales & COGS Dashboard",
-    tool: "Excel · Power Pivot · Maps",
-    desc: "Comprehensive sales overview tracking 2.29M total sales, 2.15M COGS, 9,994 orders, 793 customers, geographic state mapping, and multi-year trends.",
-    img: "Screenshot_20240308_222923.png",
-    native: () => makeNativeSalesGeneric("X Company — National Sales & COGS Dashboard", "EXCEL · POWER PIVOT · MAPS", [["Total Sales","2.29M","National Gross Revenue"],["COGS","2.15M","Cost of Goods Sold"],["Total Orders","9,994","793 Active Customers"],["Returns","180.5K","Tracked by Category"]]),
-    challenge: "Commercial leadership lacked a consolidated view of national sales, COGS, returns, and top cities across Consumer and Corporate segments.",
-    arch: "Dynamic Excel Power Pivot dashboard featuring interactive slicers, Bing geographic mapping, and multi-year sales vs. quantity trends.",
-    impact: "Highlighted top 10 revenue cities and product categories while uncovering discount impacts on net profitability."
-  },
-  {
-    title: "MENA Regional Sales & Profit Dashboard",
-    tool: "Excel · Dynamic Dashboards",
-    desc: "Regional profitability model across UAE, Saudi Arabia, Egypt, Algeria, Morocco, and Iraq tracking $39.78M total profit, 4,219 customers, and Corporate vs Consumer mix.",
-    img: "Screenshot_20240308_222939.png",
-    native: () => makeNativeSalesGeneric("MENA Regional Sales & Profit Dashboard", "EXCEL · REGIONAL PROFITABILITY", [["Total Profit","$39.78M","6 MENA Markets"],["Customers","4,219","Consumer 59% · Corp 41%"],["Products","20 SKUs","Regional Assortment"],["Peak Months","Aug–Dec","Seasonal Profit Surge"]]),
-    challenge: "Regional managers needed cross-country profit comparisons across UAE, KSA, Egypt, Algeria, Morocco, and Iraq.",
-    arch: "Interactive Excel executive dashboard with country/segment slicers, monthly profit trend bars, and MENA regional heatmaps.",
-    impact: "Revealed UAE (28%) and KSA (20%) as primary profit engines and guided Q3–Q4 regional inventory allocation."
-  },
-  {
-    title: "Spotify Tracks & Audio Features Dashboard",
-    tool: "Power BI · Custom Dark UI",
-    desc: "Interactive music analytics dashboard exploring 952 tracks across energy, speechiness, and liveness trends, Major vs Minor key distribution, and top tracks.",
-    img: "Screenshot_20240501_235357.png",
-    native: () => makeNativeSalesGeneric("Spotify Tracks & Audio Features Dashboard", "POWER BI · CUSTOM DARK UI", [["Total Tracks","952","Curated Catalog"],["Energy Score","61K","Cumulative Audio Index"],["Major vs Minor","549 / 403","Musical Key Split"],["Liveness & Speech","27K","Combined Feature Index"]]),
-    challenge: "Visualizing multi-decade audio feature distributions across nearly 1,000 tracks in an intuitive, high-contrast interface.",
-    arch: "Custom dark-mode Power BI UI with multi-series area trends, radial key breakdown, and dynamic track/year drill-through filters.",
-    impact: "Delivered an engaging exploratory analytics experience highlighting audio feature shifts across release eras."
-  },
-  {
-    title: "Retail Revenue & Discount Strategy Dashboard",
-    tool: "Excel · Customer Segmentation",
-    desc: "Revenue and promotional analytics tracking $232.9K revenue, $59.8 average order value, 3.8 rating, discount share, shipping preferences, and seasonal income.",
-    img: "Screenshot_20240606_142917.png",
-    native: () => makeNativeSalesGeneric("Retail Revenue & Discount Strategy Dashboard", "EXCEL · CUSTOMER SEGMENTATION", [["Total Revenue","$232.9K","Multi-Season Sales"],["Avg Order Value","$59.8","3.8 Customer Rating"],["Discount Applied","42.96%","Promo Elasticity"],["Subscriptions","26.94%","Recurring Cohort"]]),
-    challenge: "Marketing needed to measure how promotional discounts, subscription status, and shipping options affected order value and seasonal revenue.",
-    arch: "Segmented Excel dashboard with gender/category/season slicers, payment-method rankings, and seasonal income curves.",
-    impact: "Clarified the revenue split between discounted (42.96%) and full-price orders to refine seasonal promo margins."
-  },
-  {
-    title: "Marketing & Lead-Gen Command Center",
-    tool: "Power BI · Meta & TikTok ROAS",
-    desc: "Executive marketing report built for CEO & Marketing Manager tracking 4.82M EGP spend, 18,420 qualified leads, 261.7 EGP CPL, and 9.4x blended ROAS.",
+    category: "enterprise",
     native: makeNativeMarketing,
-    challenge: "Marketing spend across Meta and TikTok was tracked in siloed ad managers with no link to closed CRM revenue.",
-    arch: "Cross-channel attribution model uniting ad spend, lead qualification stages, and closed contract value in Power BI.",
-    impact: "Cut blended Cost-Per-Lead by 11.4% below target while scaling attributed revenue to 45.3M EGP (9.4x ROAS)."
+    en: {
+      title: "Marketing & Lead-Gen Command Center",
+      tool: "Power BI · Meta & TikTok ROAS",
+      desc: "Executive marketing report built for CEO & Marketing Manager tracking 4.82M EGP spend, 18,420 qualified leads, 261.7 EGP CPL, and 9.4x blended ROAS.",
+      challenge: "Marketing spend across Meta and TikTok was tracked in siloed ad managers with no link to closed CRM revenue.",
+      arch: "Cross-channel attribution model uniting ad spend, lead qualification stages, and closed contract value in Power BI.",
+      impact: "Cut blended Cost-Per-Lead by 11.4% below target while scaling attributed revenue to 45.3M EGP (9.4x ROAS)."
+    },
+    ar: {
+      title: "مركز قيادة التسويق وتوليد العملاء (ROAS)",
+      tool: "Power BI · إعلانات Meta و TikTok",
+      desc: "تقرير تسويقي تنفيذي يتابع إنفاقاً بقيمة 4.82 مليون جنيه، و18,420 عميلاً مؤهلاً، وتكلفة عميل 261.7 جنيه، وعائد إعلاني مدمج 9.4x.",
+      challenge: "متابعة الإنفاق الإعلاني على Meta و TikTok في منصات معزولة دون ربطها بقيمة العقود المغلقة في نظام الـ CRM.",
+      arch: "نموذج إسناد عبر القنوات يربط الإنفاق الإعلاني ومراحل تأهيل العملاء بقيمة العقود الفعلية داخل Power BI.",
+      impact: "خفض متوسط تكلفة العميل المحتمل بنسبة 11.4% عن المستهدف ورفع الإيرادات المنسوبة للإعلانات إلى 45.3 مليون جنيه."
+    }
   },
   {
-    title: "Operations & Project Delay Forecasting",
-    tool: "Power BI · Predictive DAX · Inventory",
-    desc: "Operational control tower projecting final site delays from live schedule deviation rates alongside Fast/Medium/Slow/Dead stock classification.",
+    category: "enterprise",
     native: makeNativeOperations,
-    challenge: "Site delays were discovered too late, while slow-moving warehouse inventory tied up working capital.",
-    arch: "Predictive DAX schedule-deviation engine paired with an FSN (Fast, Slow, Non-moving) stock-ledger classification model.",
-    impact: "Reduced projected average site delay from 18.2 to 11.4 days and isolated 1.84M EGP in dead stock for clearance."
+    en: {
+      title: "Operations & Project Delay Forecasting",
+      tool: "Power BI · Predictive DAX · Inventory",
+      desc: "Operational control tower projecting final site delays from live schedule deviation rates alongside Fast/Medium/Slow/Dead stock classification.",
+      challenge: "Site delays were discovered too late, while slow-moving warehouse inventory tied up working capital.",
+      arch: "Predictive DAX schedule-deviation engine paired with an FSN (Fast, Slow, Non-moving) stock-ledger classification model.",
+      impact: "Reduced projected average site delay from 18.2 to 11.4 days and isolated 1.84M EGP in dead stock for clearance."
+    },
+    ar: {
+      title: "برج مراقبة العمليات والتنبؤ بتأخر المشاريع",
+      tool: "Power BI · DAX تنبؤي · المخزون",
+      desc: "نظام تشغيلي يتنبأ بتأخر تسليم المواقع بناءً على معدلات الانحراف اللحظية، مع تصنيف حركة المخزون (سريع / متوسط / بطيء / راكد).",
+      challenge: "اكتشاف تأخيرات المواقع في وقت متأخر، بالتوازي مع تجميد رأس المال في مخزون بطيء وراكد.",
+      arch: "محرك DAX تنبؤي لحساب انحراف الجدول الزمني مدمج مع نموذج تصنيف FSN لدفتر المخازن.",
+      impact: "تقليص متوسط التأخير المتوقع من 18.2 إلى 11.4 يوماً وحصر 1.84 مليون جنيه مخزون راكد لتصفيته."
+    }
+  },
+  {
+    category: "exploratory",
+    img: "proj-home-decor.png",
+    native: () => makeNativeSalesGeneric("Home Decor — Sales & Payment Analytics", "POWER BI · RETAIL PROFITABILITY", [["Total Profit","37K","Across 17 Categories"],["Total Orders","500","Multi-City Fulfillment"],["COD Share","43.74%","Primary Payment Mode"],["UPI Share","20.61%","Digital Checkout"]]),
+    en: {
+      title: "Home Decor — Sales & Payment Analytics",
+      tool: "Power BI · Interactive Slicers",
+      desc: "Retail profitability dashboard analyzing 37K total profit across 500 orders and 17 categories, highlighting COD (43.74%) vs UPI (20.61%) payment share and top cities.",
+      challenge: "Retail management needed clear visibility into sub-category profit margins, regional city demand, and payment-mode preferences.",
+      arch: "Interactive Power BI data model with multi-dimensional slicers by state, payment method, and product sub-category.",
+      impact: "Identified top-performing product lines (Printers & Bookcases) and optimized payment-mode incentives across high-volume cities."
+    },
+    ar: {
+      title: "تحليل مبيعات وطرق دفع التجزئة (Home Decor)",
+      tool: "Power BI · فلاتر تفاعلية",
+      desc: "لوحة ربحية للتجزئة تحلل 37 ألف صافي ربح عبر 500 طلب و17 فئة، وتقارن الدفع عند الاستلام (43.74%) مقابل الدفع الرقمي (20.61%) وأعلى المدن طلباً.",
+      challenge: "حاجة إدارة التجزئة لرؤية واضحة لهوامش الربح حسب الفئات الفرعية وتوزيع الطلب الجغرافي وتفضيلات الدفع.",
+      arch: "نموذج بيانات Power BI تفاعلي متعدد الأبعاد مع فلاتر ديناميكية للمدينة وطريقة الدفع والفئة.",
+      impact: "تحديد خطوط المنتجات الأعلى ربحية وتحسين حوافز الدفع الرقمي في المدن ذات حجم الطلب المرتفع."
+    }
+  },
+  {
+    category: "exploratory",
+    img: "proj-vrinda-clothing.png",
+    native: () => makeNativeSalesGeneric("Vrinda Clothing Studio — Profit & Orders", "POWER BI · E-COMMERCE TRACKER", [["Total Profit","20M","Net Merchandising Gain"],["Total Orders","28.47K","28.44K Unique Customers"],["Avg Profit / Unit","690.61","Unit Economics KPI"],["Delivered Orders","28,642","Order Fulfillment Health"]]),
+    en: {
+      title: "Vrinda Clothing Studio — Profit & Orders",
+      tool: "Power BI · E-Commerce Analytics",
+      desc: "Full e-commerce performance tracker covering 20M profit, 28.47K orders, 690.61 average profit per unit, gender split, size breakdown, and channel attribution.",
+      challenge: "E-commerce leadership needed to evaluate channel ROI (Amazon, Myntra, Flipkart) alongside gender, size, and return-rate patterns.",
+      arch: "Power BI retail analytics report combining order status funnels, demographic trend lines, and unit-profitability gauges.",
+      impact: "Pinpointed highest-converting sizes and top marketplace channels while isolating cancellation and return drivers."
+    },
+    ar: {
+      title: "تحليل أرباح وطلبات التجارة الإلكترونية (Vrinda)",
+      tool: "Power BI · تحليلات التجارة الإلكترونية",
+      desc: "متتبع شامل لأداء التجارة الإلكترونية يغطي 20 مليون ربح و28.47 ألف طلب ومتوسط ربح للوحدة 690.61 مع توزيع المقاسات وقنوات البيع.",
+      challenge: "تقييم عائد قنوات البيع (Amazon و Myntra و Flipkart) بجانب سلوك الشراء حسب الفئة والمقاس ومعدلات الإرجاع.",
+      arch: "تقرير Power BI يدمج قمع حالة الطلبات والاتجاهات الديموغرافية ومؤشرات ربحية الوحدة.",
+      impact: "تحديد المقاسات والقنوات الأعلى تحويلاً وحصر الأسباب الرئيسية للإلغاء والمرتجعات."
+    }
+  },
+  {
+    category: "exploratory",
+    img: "proj-x-company.png",
+    native: () => makeNativeSalesGeneric("X Company — National Sales & COGS Dashboard", "EXCEL · POWER PIVOT · MAPS", [["Total Sales","2.29M","National Gross Revenue"],["COGS","2.15M","Cost of Goods Sold"],["Total Orders","9,994","793 Active Customers"],["Returns","180.5K","Tracked by Category"]]),
+    en: {
+      title: "X Company — National Sales & COGS Dashboard",
+      tool: "Excel · Power Pivot · Maps",
+      desc: "Comprehensive sales overview tracking 2.29M total sales, 2.15M COGS, 9,994 orders, 793 customers, geographic state mapping, and multi-year trends.",
+      challenge: "Commercial leadership lacked a consolidated view of national sales, COGS, returns, and top cities across Consumer and Corporate segments.",
+      arch: "Dynamic Excel Power Pivot dashboard featuring interactive slicers, Bing geographic mapping, and multi-year sales vs. quantity trends.",
+      impact: "Highlighted top 10 revenue cities and product categories while uncovering discount impacts on net profitability."
+    },
+    ar: {
+      title: "لوحة المبيعات القومية وتكلفة البضاعة (COGS)",
+      tool: "Excel · Power Pivot · خرائط",
+      desc: "نظرة شاملة تتابع 2.29 مليون مبيعات و2.15 مليون تكلفة بضاعة عبر 9,994 طلباً و793 عميلاً مع خرائط جغرافية واتجاهات سنوية.",
+      challenge: "غياب عرض موحد للمبيعات وتكلفة البضاعة والمرتجعات وأعلى المدن بين قطاعي الأفراد والشركات.",
+      arch: "لوحة Excel Power Pivot ديناميكية بفلاتر تفاعلية وخرائط جغرافية ومقارنات المبيعات مقابل الكميات.",
+      impact: "إبراز أعلى 10 مدن وفئات إيراداً وكشف أثر الخصومات المباشر على صافي الربحية."
+    }
+  },
+  {
+    category: "exploratory",
+    img: "proj-mena-sales.png",
+    native: () => makeNativeSalesGeneric("MENA Regional Sales & Profit Dashboard", "EXCEL · REGIONAL PROFITABILITY", [["Total Profit","$39.78M","6 MENA Markets"],["Customers","4,219","Consumer 59% · Corp 41%"],["Products","20 SKUs","Regional Assortment"],["Peak Months","Aug–Dec","Seasonal Profit Surge"]]),
+    en: {
+      title: "MENA Regional Sales & Profit Dashboard",
+      tool: "Excel · Dynamic Dashboards",
+      desc: "Regional profitability model across UAE, Saudi Arabia, Egypt, Algeria, Morocco, and Iraq tracking $39.78M total profit, 4,219 customers, and Corporate vs Consumer mix.",
+      challenge: "Regional managers needed cross-country profit comparisons across UAE, KSA, Egypt, Algeria, Morocco, and Iraq.",
+      arch: "Interactive Excel executive dashboard with country/segment slicers, monthly profit trend bars, and MENA regional heatmaps.",
+      impact: "Revealed UAE (28%) and KSA (20%) as primary profit engines and guided Q3–Q4 regional inventory allocation."
+    },
+    ar: {
+      title: "لوحة مبيعات وربحية منطقة الشرق الأوسط (MENA)",
+      tool: "Excel · لوحات ديناميكية",
+      desc: "نموذج ربحية إقليمي عبر الإمارات والسعودية ومصر والجزائر والمغرب والعراق يتابع 39.78 مليون دولار أرباحاً و4,219 عميلاً.",
+      challenge: "حاجة المديرين الإقليميين لمقارنة الأرباح بين 6 أسواق عربية وتوزيع قطاعات الشركات والأفراد.",
+      arch: "لوحة Excel تنفيذية بفلاتر الدول والقطاعات ومنحنيات الأرباح الشهرية وخرائط المنطقة.",
+      impact: "كشف الإمارات (28%) والسعودية (20%) كمحركين رئيسيين للأرباح وتوجيه توزيع المخزون للربعين الثالث والرابع."
+    }
+  },
+  {
+    category: "exploratory",
+    img: "proj-spotify-tracks.png",
+    native: () => makeNativeSalesGeneric("Spotify Tracks & Audio Features Dashboard", "POWER BI · CUSTOM DARK UI", [["Total Tracks","952","Curated Catalog"],["Energy Score","61K","Cumulative Audio Index"],["Major vs Minor","549 / 403","Musical Key Split"],["Liveness & Speech","27K","Combined Feature Index"]]),
+    en: {
+      title: "Spotify Tracks & Audio Features Dashboard",
+      tool: "Power BI · Custom Dark UI",
+      desc: "Interactive music analytics dashboard exploring 952 tracks across energy, speechiness, and liveness trends, Major vs Minor key distribution, and top tracks.",
+      challenge: "Visualizing multi-decade audio feature distributions across nearly 1,000 tracks in an intuitive, high-contrast interface.",
+      arch: "Custom dark-mode Power BI UI with multi-series area trends, radial key breakdown, and dynamic track/year drill-through filters.",
+      impact: "Delivered an engaging exploratory analytics experience highlighting audio feature shifts across release eras."
+    },
+    ar: {
+      title: "تحليل خصائص المقاطع الصوتية — Spotify",
+      tool: "Power BI · واجهة داكنة مخصصة",
+      desc: "لوحة تفاعلية تستكشف 952 مقطعاً موسيقياً عبر مؤشرات الطاقة والإيقاع والخصائص الصوتية وتوزيع السلالم الموسيقية.",
+      challenge: "تصوير توزيعات الخصائص الصوتية عبر عقود مختلفة لقرابة 1,000 مقطع بواجهة بصرية عالية التباين وسهلة الاستكشاف.",
+      arch: "واجهة Power BI داكنة مخصصة مع منحنيات متعددة السلاسل وفلاتر تفاعلية حسب السنة والمقطع.",
+      impact: "تقديم تجربة تحليل استكشافي جذابة تبرز تحولات الخصائص الصوتية عبر فترات الإصدار."
+    }
+  },
+  {
+    category: "exploratory",
+    img: "proj-retail-discounts.png",
+    native: () => makeNativeSalesGeneric("Retail Revenue & Discount Strategy Dashboard", "EXCEL · CUSTOMER SEGMENTATION", [["Total Revenue","$232.9K","Multi-Season Sales"],["Avg Order Value","$59.8","3.8 Customer Rating"],["Discount Applied","42.96%","Promo Elasticity"],["Subscriptions","26.94%","Recurring Cohort"]]),
+    en: {
+      title: "Retail Revenue & Discount Strategy Dashboard",
+      tool: "Excel · Customer Segmentation",
+      desc: "Revenue and promotional analytics tracking $232.9K revenue, $59.8 average order value, 3.8 rating, discount share, shipping preferences, and seasonal income.",
+      challenge: "Marketing needed to measure how promotional discounts, subscription status, and shipping options affected order value and seasonal revenue.",
+      arch: "Segmented Excel dashboard with gender/category/season slicers, payment-method rankings, and seasonal income curves.",
+      impact: "Clarified the revenue split between discounted (42.96%) and full-price orders to refine seasonal promo margins."
+    },
+    ar: {
+      title: "تحليل الإيرادات واستراتيجية الخصومات",
+      tool: "Excel · تقسيم العملاء",
+      desc: "تحليل إيرادات وعروض ترويجية يتابع 232.9 ألف دولار إيرادات ومتوسط طلب 59.8 دولار ونسبة الخصومات (42.96%) وتفضيلات الشحن والمواسم.",
+      challenge: "قياس أثر الخصومات الترويجية والاشتراكات وخيارات الشحن على متوسط قيمة الطلب والإيرادات الموسمية.",
+      arch: "لوحة Excel مقسّمة بفلاتر الفئة والموسم وترتيب طرق الدفع ومنحنيات الدخل الموسمي.",
+      impact: "توضيح الفجوة بين الطلبات المخفضة (42.96%) والكاملة لتحسين هوامش العروض الموسمية."
+    }
   }
 ];
 
+let activeFilter = 'all';
+let filteredProjects = [...PROJECTS];
 let cfIdx = 0, cfTimer = null;
 const cfStage = $('#cfStage'), cfDots = $('#cfDots');
 
+function getProjCopy(p) {
+  return p[siteLang] || p.en;
+}
+
+function applyProjectFilter(filterKey) {
+  activeFilter = filterKey;
+  filteredProjects = filterKey === 'all'
+    ? [...PROJECTS]
+    : PROJECTS.filter(p => p.category === filterKey);
+  cfIdx = 0;
+
+  $$('.pf-pill[data-filter]').forEach(btn => {
+    const isAct = btn.dataset.filter === filterKey;
+    btn.classList.toggle('active', isAct);
+    btn.setAttribute('aria-selected', String(isAct));
+  });
+
+  buildCoverFlow();
+  startCfAuto();
+}
+
+$$('.pf-pill[data-filter]').forEach(btn => {
+  btn.addEventListener('click', () => applyProjectFilter(btn.dataset.filter));
+});
+
 function buildCoverFlow() {
   if (!cfStage || !cfDots) return;
-  cfStage.innerHTML = ''; cfDots.innerHTML = '';
-  PROJECTS.forEach((p, i) => {
+  cfStage.innerHTML = '';
+  cfDots.innerHTML = '';
+
+  filteredProjects.forEach((p, i) => {
+    const copy = getProjCopy(p);
     const card = document.createElement('div');
     card.className = 'cf-card';
 
     if (p.img) {
       const img = document.createElement('img');
       img.className = 'real-shot';
-      img.alt = p.title;
+      img.alt = copy.title;
       img.loading = i < 2 ? 'eager' : 'lazy';
       attachSmartImage(img, p.img, () => {
         card.innerHTML = p.native ? p.native() : '';
         scalePbi();
       });
       card.appendChild(img);
-      if (p.masks) {
-        p.masks.forEach(m => {
-          const mask = document.createElement('div');
-          mask.className = 'privacy-mask';
-          Object.assign(mask.style, m);
-          card.appendChild(mask);
-        });
-      }
     } else if (p.native) {
       card.innerHTML = p.native();
     }
@@ -942,32 +970,44 @@ function buildCoverFlow() {
 
     const dot = document.createElement('button');
     dot.type = 'button';
+    dot.setAttribute('aria-label', `Project ${i + 1}`);
     dot.addEventListener('click', () => goCf(i));
     cfDots.appendChild(dot);
   });
+
   updateCoverFlow();
-  scalePbi();
+  requestAnimationFrame(scalePbi);
 }
 
 function scalePbi() {
   $$('.pbi-scaler').forEach(sc => {
     const cv = sc.querySelector('.pbi-canvas');
-    if (cv) cv.style.transform = `scale(${(sc.clientWidth || 690) / 960})`;
+    if (cv) {
+      const w = sc.clientWidth || 690;
+      cv.style.transform = `scale(${(w / 960).toFixed(4)})`;
+    }
   });
 }
 window.addEventListener('resize', scalePbi);
+if (typeof ResizeObserver !== 'undefined') {
+  const pbiRO = new ResizeObserver(() => requestAnimationFrame(scalePbi));
+  if (cfStage) pbiRO.observe(cfStage);
+  if ($('#fsMedia')) pbiRO.observe($('#fsMedia'));
+}
 
 function updateCfCaption() {
-  const p = PROJECTS[cfIdx];
+  const p = filteredProjects[cfIdx];
   if (!p) return;
-  if ($('#cfIndex')) $('#cfIndex').textContent = `${String(cfIdx + 1).padStart(2, '0')} / ${PROJECTS.length}`;
-  if ($('#cfTool')) $('#cfTool').textContent = p.tool;
-  if ($('#cfTitle')) $('#cfTitle').textContent = p.title;
-  if ($('#cfDesc')) $('#cfDesc').textContent = p.desc;
+  const copy = getProjCopy(p);
+  if ($('#cfIndex')) $('#cfIndex').textContent = `${String(cfIdx + 1).padStart(2, '0')} / ${String(filteredProjects.length).padStart(2, '0')}`;
+  if ($('#cfTool')) $('#cfTool').textContent = copy.tool;
+  if ($('#cfCat')) $('#cfCat').textContent = p.category === 'enterprise' ? I18N[siteLang].cat_enterprise : I18N[siteLang].cat_exploratory;
+  if ($('#cfTitle')) $('#cfTitle').textContent = copy.title;
+  if ($('#cfDesc')) $('#cfDesc').textContent = copy.desc;
 }
 
 function updateCoverFlow() {
-  const n = PROJECTS.length;
+  const n = filteredProjects.length;
   $$('.cf-card').forEach((c, i) => {
     c.classList.remove('active', 'prev', 'next', 'far-prev', 'far-next');
     const diff = (i - cfIdx + n) % n;
@@ -981,14 +1021,26 @@ function updateCoverFlow() {
   updateCfCaption();
 }
 
-function goCf(idx) { cfIdx = (idx + PROJECTS.length) % PROJECTS.length; updateCoverFlow(); startCfAuto(); }
+function goCf(idx) {
+  const n = filteredProjects.length;
+  if (!n) return;
+  cfIdx = ((idx % n) + n) % n;
+  updateCoverFlow();
+  startCfAuto();
+}
+
 function startCfAuto() {
   clearInterval(cfTimer);
-  cfTimer = setInterval(() => { cfIdx = (cfIdx + 1) % PROJECTS.length; updateCoverFlow(); }, 3400);
+  if (filteredProjects.length <= 1) return;
+  cfTimer = setInterval(() => {
+    cfIdx = (cfIdx + 1) % filteredProjects.length;
+    updateCoverFlow();
+  }, 4200);
 }
 
 if ($('#prevProj')) $('#prevProj').addEventListener('click', () => goCf(cfIdx - 1));
 if ($('#nextProj')) $('#nextProj').addEventListener('click', () => goCf(cfIdx + 1));
+
 if (cfStage) {
   cfStage.addEventListener('mouseenter', () => clearInterval(cfTimer));
   cfStage.addEventListener('mouseleave', startCfAuto);
@@ -1001,50 +1053,50 @@ if (cfStage) {
   }, { passive: true });
 }
 
+function populateCaseStudyText(i) {
+  const p = filteredProjects[i];
+  if (!p) return;
+  const copy = getProjCopy(p);
+  $('#fsTool').textContent = copy.tool;
+  $('#fsTitle').textContent = copy.title;
+  $('#fsDesc').textContent = copy.desc;
+  $('#fsChallenge').textContent = copy.challenge;
+  $('#fsArch').textContent = copy.arch;
+  $('#fsImpact').textContent = copy.impact;
+}
+
 function openCaseStudy(i) {
-  const p = PROJECTS[i];
-  $('#fsTool').textContent = p.tool;
-  $('#fsTitle').textContent = p.title;
-  $('#fsDesc').textContent = p.desc;
-  $('#fsChallenge').textContent = p.challenge;
-  $('#fsArch').textContent = p.arch;
-  $('#fsImpact').textContent = p.impact;
+  const p = filteredProjects[i];
+  if (!p) return;
+  activeCaseStudyIdx = i;
+  populateCaseStudyText(i);
 
   const media = $('#fsMedia');
   media.innerHTML = '';
   if (p.img) {
-    const wrap = document.createElement('div');
-    wrap.style.cssText = 'position:relative;width:100%;height:100%;overflow:hidden;background:#080C14;';
     const img = document.createElement('img');
+    img.alt = getProjCopy(p).title;
     img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;';
     attachSmartImage(img, p.img, () => {
       media.innerHTML = p.native ? p.native() : '';
-      scalePbi();
+      requestAnimationFrame(scalePbi);
     });
-    wrap.appendChild(img);
-    if (p.masks) {
-      p.masks.forEach(m => {
-        const mask = document.createElement('div');
-        mask.className = 'privacy-mask';
-        Object.assign(mask.style, m);
-        wrap.appendChild(mask);
-      });
-    }
-    media.appendChild(wrap);
+    media.appendChild(img);
   } else if (p.native) {
     media.innerHTML = p.native();
   }
 
   openModal('#fsModal');
   clearInterval(cfTimer);
-  setTimeout(scalePbi, 40);
+  requestAnimationFrame(() => setTimeout(scalePbi, 40));
 }
+
 if ($('#cfExpandBtn')) $('#cfExpandBtn').addEventListener('click', () => openCaseStudy(cfIdx));
 
 buildCoverFlow();
 startCfAuto();
 
-/* ===== 7. INTERACTIVE DATA ANALYST LAB MODAL ===== */
+/* ===== 6. INTERACTIVE DATA ANALYST LAB MODAL ===== */
 $$('.lab-tab[data-tab]').forEach(btn => {
   btn.addEventListener('click', () => {
     $$('.lab-tab[data-tab]').forEach(b => b.classList.remove('active'));
@@ -1061,524 +1113,187 @@ function updateLabSim() {
   const g = +rg.value, m = +rm.value;
   $('#lblGrowth').textContent = (g >= 0 ? '+' : '') + g + '%';
   $('#lblMargin').textContent = m + '%';
+
   const rev = Math.round(733 * (1 + g / 100));
-  const vs = (((rev - 748) / 748) * 100);
+  const netProfit = Math.round(rev * (m / 100));
+  const vs = ((rev - 748) / 748) * 100;
+
   $('#kpiRev').textContent = '$' + rev + 'K';
-  $('#kpiMargin').textContent = m.toFixed(1) + '%';
+  if ($('#kpiProfit')) $('#kpiProfit').textContent = '$' + netProfit + 'K';
+  if ($('#kpiMarginSub')) {
+    $('#kpiMarginSub').textContent = siteLang === 'ar'
+      ? `هامش ${m.toFixed(1)}%`
+      : `${m.toFixed(1)}% margin`;
+  }
   $('#kpiTarget').textContent = (vs >= 0 ? '+' : '') + vs.toFixed(1) + '%';
 
   const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const pts = months.map((_, i) => Math.max(18, Math.min(120, 40 * (1 + Math.sin(i * 0.6) * 0.12 + (i * (g / 100) / 10)))));
+  const profPts = pts.map(v => v * (m / 100));
   const tgt = months.map((_, i) => Math.max(18, Math.min(120, 36 * (1 + i * 0.042))));
   const maxV = Math.max(...pts, ...tgt, 90);
+
   const coords = pts.map((v, i) => `${24 + i * 43},${118 - (v / maxV) * 86}`);
+  const profCoords = profPts.map((v, i) => `${24 + i * 43},${118 - (v / maxV) * 86}`);
   const tCoords = tgt.map((v, i) => `${24 + i * 43},${118 - (v / maxV) * 86}`);
 
+  const decRev = ((rev / 12) * (pts[11] / 50)).toFixed(1);
+  const decProf = (decRev * (m / 100)).toFixed(1);
+  if ($('#chartTelemetry')) $('#chartTelemetry').textContent = `Dec: $${decRev}K · Profit $${decProf}K`;
+
   $('#simChart').innerHTML = `
-    <defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38BDF8" stop-opacity=".35"/><stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/></linearGradient></defs>
+    <defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38BDF8" stop-opacity=".30"/><stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/></linearGradient></defs>
     <path d="M24,118 L${coords.join(' L')} L497,118 Z" fill="url(#sg)"/>
-    <path d="M${tCoords.join(' L')}" fill="none" stroke="#2DD4BF" stroke-width="1.6" stroke-dasharray="4 4" opacity=".72"/>
+    <path d="M${tCoords.join(' L')}" fill="none" stroke="#9AA8C0" stroke-width="1.3" stroke-dasharray="4 4" opacity=".55"/>
+    <path d="M${profCoords.join(' L')}" fill="none" stroke="#2DD4BF" stroke-width="2" stroke-linecap="round" opacity=".9"/>
     <path d="M${coords.join(' L')}" fill="none" stroke="#F7DC94" stroke-width="2.6" stroke-linecap="round"/>
     ${pts.map((v, i) => {
       const mVal = ((rev / 12) * (v / 50)).toFixed(1);
+      const pVal = (mVal * (m / 100)).toFixed(1);
       const x = 24 + i * 43, y = 118 - (v / maxV) * 86;
-      return `<g class="sim-pt" data-m="${months[i]}" data-v="$${mVal}K" style="cursor:pointer;"><circle cx="${x}" cy="${y}" r="11" fill="transparent"/><circle cx="${x}" cy="${y}" r="3.5" fill="#F7DC94"/><text x="${x}" y="134" text-anchor="middle" fill="#8B97AE" font-size="9" font-family="JetBrains Mono">${months[i]}</text></g>`;
+      return `<g class="sim-pt" data-m="${months[i]}" data-v="$${mVal}K · Profit $${pVal}K" style="cursor:pointer;"><circle cx="${x}" cy="${y}" r="11" fill="transparent"/><circle cx="${x}" cy="${y}" r="3.5" fill="#F7DC94"/><text x="${x}" y="134" text-anchor="middle" fill="#8B97AE" font-size="9" font-family="JetBrains Mono">${months[i]}</text></g>`;
     }).join('')}
   `;
+
   $$('.sim-pt').forEach(pt => {
     const show = () => { if ($('#chartTelemetry')) $('#chartTelemetry').textContent = `${pt.dataset.m}: ${pt.dataset.v}`; };
     pt.addEventListener('mouseenter', show);
     pt.addEventListener('click', show);
   });
 }
+
 if ($('#rngGrowth')) {
   $('#rngGrowth').addEventListener('input', updateLabSim);
   $('#rngMargin').addEventListener('input', updateLabSim);
   updateLabSim();
 }
-$$('.copy-btn').forEach(b => b.addEventListener('click', () => {
-  navigator.clipboard.writeText($(`#code-${b.dataset.copy}`).innerText).then(() => {
-    b.textContent = 'Copied!';
-    setTimeout(() => b.textContent = 'Copy', 1400);
+
+function copyTextSafe(text) {
+  const fallback = () => new Promise((resolve, reject) => {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;opacity:0;left:-9999px;top:0;';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      if (window.getSelection) window.getSelection().removeAllRanges();
+      resolve();
+    } catch (err) { reject(err); }
   });
+  if (navigator.clipboard && window.isSecureContext) {
+    return navigator.clipboard.writeText(text).catch(fallback);
+  }
+  return fallback();
+}
+
+$$('.copy-btn').forEach(b => b.addEventListener('click', () => {
+  const target = $(`#code-${b.dataset.copy}`);
+  if (!target) return;
+  copyTextSafe(target.innerText).then(() => {
+    b.textContent = I18N[siteLang].lab_copied;
+    setTimeout(() => { b.textContent = I18N[siteLang].lab_copy; }, 1400);
+  }).catch(() => {});
 }));
 
-/* ===== 8. 30-MIN CONSULTATION BOOKING MODAL (ONE-CLICK CONFIRMATION + .ICS) ===== */
-const today = new Date();
-today.setHours(0, 0, 0, 0);
-let cYear = today.getFullYear(), cMonth = today.getMonth();
-let selDate = null, selSlot = null, lastConfirmedIcs = null;
-
-const toKey = (y, m, d) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-const fmtDate = k => {
-  const [y, m, d] = k.split('-').map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
-};
-function isDateOpen(k, dow) {
-  if (sched.blockedDates.includes(k)) return false;
-  if (sched.extraOpenDates.includes(k)) return true;
-  return sched.workingDays.includes(dow);
-}
-function isSlotBlocked(k, s) {
-  return (sched.blockedSlotsByDate[k] || []).includes(s) || (sched.bookedSlotsByDate[k] || []).includes(s);
-}
-function getOpenSlotsForDate(dateKey) {
-  const [y, m, d] = dateKey.split('-').map(Number);
-  const dt = new Date(y, m - 1, d);
-  if (dt < today || !isDateOpen(dateKey, dt.getDay())) return [];
-  return sched.defaultSlots.filter(s => !isSlotBlocked(dateKey, s));
-}
-
-function getNextAvailableDays(limit = 3) {
-  const found = [];
-  for (let i = 1; i <= 45 && found.length < limit; i++) {
-    const dt = new Date(today);
-    dt.setDate(today.getDate() + i);
-    const k = toKey(dt.getFullYear(), dt.getMonth(), dt.getDate());
-    const openSlots = getOpenSlotsForDate(k);
-    if (openSlots.length > 0) found.push({ dateKey: k, readable: fmtDate(k), slots: openSlots });
-  }
-  return found;
-}
-
-function parseUserTimeToSlot(rawStr) {
-  const m = rawStr.match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm|ص|م|صباحا|مساء)?/i);
-  if (!m) return null;
-  let hr = parseInt(m[1], 10);
-  const min = m[2] === '30' ? '30' : '00';
-  const mer = (m[3] || '').toLowerCase();
-  if (mer === 'pm' || mer === 'م' || mer === 'مساء') { if (hr < 12) hr += 12; }
-  else if (mer === 'am' || mer === 'ص' || mer === 'صباحا') { if (hr === 12) hr = 0; }
-  else if (hr >= 1 && hr <= 9) { hr += 12; }
-  const h12 = hr === 0 ? 12 : hr > 12 ? hr - 12 : hr;
-  const suffix = hr >= 12 ? 'PM' : 'AM';
-  return `${String(h12).padStart(2, '0')}:${min} ${suffix}`;
-}
-
-function buildIcsContent(dateKey, timeSlot, attendeeName, topic) {
-  const [y, m, d] = dateKey.split('-').map(Number);
-  const tm = timeSlot.match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i);
-  let hr = parseInt(tm[1], 10);
-  const min = parseInt(tm[2], 10);
-  const ap = tm[3].toUpperCase();
-  if (ap === 'PM' && hr < 12) hr += 12;
-  if (ap === 'AM' && hr === 12) hr = 0;
-
-  const pad = n => String(n).padStart(2, '0');
-  const startLocal = `${y}${pad(m)}${pad(d)}T${pad(hr)}${pad(min)}00`;
-  const endDt = new Date(y, m - 1, d, hr, min + 30);
-  const endLocal = `${endDt.getFullYear()}${pad(endDt.getMonth() + 1)}${pad(endDt.getDate())}T${pad(endDt.getHours())}${pad(endDt.getMinutes())}00`;
-
-  return [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//Mahmoud Basha//Portfolio Consultation//EN",
-    "BEGIN:VEVENT",
-    `UID:mb-${Date.now()}@mahmoudbasha.io`,
-    `DTSTAMP:${startLocal}`,
-    `DTSTART;TZID=Africa/Cairo:${startLocal}`,
-    `DTEND;TZID=Africa/Cairo:${endLocal}`,
-    `SUMMARY:30-Min Data & BI Consulting — ${attendeeName}`,
-    `DESCRIPTION:Topic: ${topic}\\nWith: Mahmoud Basha (${CV_PROFILE.email})`,
-    "END:VEVENT",
-    "END:VCALENDAR"
-  ].join("\r\n");
-}
-
-function downloadIcsFile(icsText, dateKey) {
-  const blob = new Blob([icsText], { type: 'text/calendar;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `Mahmoud-Basha-Call-${dateKey}.ics`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-function openBookingModal() {
-  if (chatPanel) chatPanel.classList.remove('open');
-  if (typeof window.Cal === 'function') {
-    try {
-      window.Cal("modal", {
-        calLink: CAL_LINK_SLUG,
-        config: { layout: "month_view", theme: "dark" }
-      });
-      return;
-    } catch (e) {}
-  }
-  window.open(CAL_DIRECT_URL, "_blank", "noopener,noreferrer");
-}
-window.openBookingModal = openBookingModal;
-
-function renderCal() {
-  const grid = $('#calDays'), lbl = $('#calMonth');
-  if (!grid || !lbl) return;
-  const mNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-  lbl.textContent = `${mNames[cMonth]} ${cYear}`;
-  const first = new Date(cYear, cMonth, 1).getDay();
-  const total = new Date(cYear, cMonth + 1, 0).getDate();
-  grid.innerHTML = '';
-  for (let i = 0; i < first; i++) {
-    const e = document.createElement('div');
-    e.className = 'cal-day empty';
-    grid.appendChild(e);
-  }
-  for (let d = 1; d <= total; d++) {
-    const dt = new Date(cYear, cMonth, d);
-    const k = toKey(cYear, cMonth, d);
-    const past = dt < today;
-    const open = !past && isDateOpen(k, dt.getDay()) && getOpenSlotsForDate(k).length > 0;
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = d;
-    b.className = 'cal-day ' + (open ? 'available' : 'off') + (k === selDate ? ' selected' : '');
-    if (!open) b.disabled = true;
-    b.addEventListener('click', () => {
-      if (!open) return;
-      selDate = k; selSlot = null;
-      if ($('#bkConfirmedBar')) $('#bkConfirmedBar').style.display = 'none';
-      renderCal(); renderSlots(); updateBkSummary();
-    });
-    grid.appendChild(b);
-  }
-}
-
-function renderSlots() {
-  const wrap = $('#slotsGrid'), dtLbl = $('#selDateText');
-  if (!wrap || !dtLbl) return;
-  if (!selDate) { dtLbl.textContent = 'Select a date'; wrap.innerHTML = ''; return; }
-  dtLbl.textContent = fmtDate(selDate);
-  wrap.innerHTML = '';
-  sched.defaultSlots.forEach(s => {
-    const blk = isSlotBlocked(selDate, s);
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'slot-btn' + (blk ? ' blocked' : '') + (s === selSlot ? ' selected' : '');
-    b.textContent = s;
-    if (blk) b.disabled = true;
-    b.addEventListener('click', () => {
-      if (blk) return;
-      selSlot = s;
-      if ($('#bkConfirmedBar')) $('#bkConfirmedBar').style.display = 'none';
-      renderSlots(); updateBkSummary();
-    });
-    wrap.appendChild(b);
-  });
-}
-
-function updateBkSummary() {
-  const pill = $('#bkSummary'), btn = $('#confirmBookingBtn');
-  if (!pill || !btn) return;
-  const name = ($('#bkName')?.value || '').trim();
-  const email = ($('#bkEmail')?.value || '').trim();
-  const topic = ($('#bkTopic')?.value || '').trim();
-  const ready = Boolean(selDate && selSlot && name && email && topic);
-
-  if (selDate && selSlot) {
-    pill.textContent = ready
-      ? `✓ Ready: ${fmtDate(selDate)} at ${selSlot} (30-Min Call · GMT+2)`
-      : `Selected: ${fmtDate(selDate)} at ${selSlot} — fill in Name, Email & Topic below`;
-  } else if (selDate) {
-    pill.textContent = `${fmtDate(selDate)} — select a 30-min time slot above`;
-  } else {
-    pill.textContent = I18N[siteLang].bk_pick_hint;
-  }
-  btn.disabled = !ready;
-}
-
-['bkName', 'bkEmail', 'bkTopic'].forEach(id => {
-  const el = $(`#${id}`);
-  if (el) el.addEventListener('input', updateBkSummary);
-});
-
-(function initCal() {
-  const nextDays = getNextAvailableDays(1);
-  if (nextDays.length) {
-    selDate = nextDays[0].dateKey;
-    const [y, m] = selDate.split('-').map(Number);
-    cYear = y; cMonth = m - 1;
-  }
-  renderCal(); renderSlots(); updateBkSummary();
-})();
-
-if ($('#calPrev')) $('#calPrev').addEventListener('click', () => { cMonth--; if (cMonth < 0) { cMonth = 11; cYear--; } renderCal(); });
-if ($('#calNext')) $('#calNext').addEventListener('click', () => { cMonth++; if (cMonth > 11) { cMonth = 0; cYear++; } renderCal(); });
-
-if ($('#bookingForm')) {
-  $('#bookingForm').addEventListener('submit', async e => {
-    e.preventDefault();
-    if (!selDate || !selSlot) return;
-
-    const name = $('#bkName').value.trim();
-    const email = $('#bkEmail').value.trim();
-    const topic = $('#bkTopic').value.trim();
-    const confirmedDate = selDate;
-    const confirmedSlot = selSlot;
-
-    // 1. Lock slot locally
-    if (!sched.bookedSlotsByDate[confirmedDate]) sched.bookedSlotsByDate[confirmedDate] = [];
-    if (!sched.bookedSlotsByDate[confirmedDate].includes(confirmedSlot)) {
-      sched.bookedSlotsByDate[confirmedDate].push(confirmedSlot);
-    }
-    saveSched();
-
-    // 2. Prepare .ics invite for optional download
-    lastConfirmedIcs = {
-      content: buildIcsContent(confirmedDate, confirmedSlot, name, topic),
-      dateKey: confirmedDate
-    };
-
-    // 3. Record booking locally so it is always visible & traceable
-    recordBookingLocally({
-      dateKey: confirmedDate,
-      dateLabel: fmtDate(confirmedDate),
-      timeSlot: confirmedSlot,
-      name,
-      email,
-      topic
-    });
-
-    // 4. Dispatch email via FormSubmit
-    const bkSubj = `30-Min Call Booking: ${name} (${fmtDate(confirmedDate)} · ${confirmedSlot})`;
-    const bkBody = `30-Min Consulting Call\nDate: ${fmtDate(confirmedDate)}\nTime: ${confirmedSlot} (Cairo, GMT+2)\nName / Company: ${name}\nEmail: ${email}\nTopic: ${topic}`;
-    const mailRes = await dispatchEmailHonest({
-      _captcha: 'false',
-      _template: 'table',
-      _subject: bkSubj,
-      'Booking Type': '30-Minute 1-on-1 Data & BI Consulting Call',
-      Date: fmtDate(confirmedDate),
-      'Time Slot': `${confirmedSlot} (Cairo Time, GMT+2)`,
-      'Name / Company': name,
-      Email: email,
-      Topic: topic
-    }, bkSubj, bkBody, {
-      type: 'booking',
-      dateKey: confirmedDate,
-      dateLabel: fmtDate(confirmedDate),
-      timeSlot: confirmedSlot,
-      name, email, topic,
-      source: 'Booking Calendar'
-    });
-
-    // 5. Show confirmation status + optional .ics button
-    const bar = $('#bkConfirmedBar'), msg = $('#bkConfirmedMsg');
-    if (bar && msg) {
-      if (mailRes.delivered) {
-        msg.innerHTML = mailRes.via === 'google'
-          ? (siteLang === 'ar'
-            ? `✓ تم الحجز وإضافته إلى Google Calendar وإرسال الإيميل (${fmtDate(confirmedDate)} · ${confirmedSlot})!`
-            : `✓ Booked, added to Google Calendar &amp; emailed (${fmtDate(confirmedDate)} · ${confirmedSlot})!`)
-          : (siteLang === 'ar'
-            ? `✓ تم تسجيل الحجز (${fmtDate(confirmedDate)} · ${confirmedSlot}) وإرساله للإيميل.`
-            : `✓ Reserved (${fmtDate(confirmedDate)} · ${confirmedSlot}) &amp; sent to email.`);
-      } else {
-        msg.innerHTML = siteLang === 'ar'
-          ? `تم حفظ الميعاد محلياً (${fmtDate(confirmedDate)} · ${confirmedSlot}) — أرسل التأكيد الآن: <a href="${mailRes.mailtoHref}" style="text-decoration:underline;color:var(--gl);">إيميل ↗</a> · <a href="${mailRes.waHref}" target="_blank" rel="noopener" style="text-decoration:underline;color:var(--teal);">واتساب ↗</a>`
-          : `Saved locally (${fmtDate(confirmedDate)} · ${confirmedSlot}) — send confirmation now: <a href="${mailRes.mailtoHref}" style="text-decoration:underline;color:var(--gl);">Email ↗</a> · <a href="${mailRes.waHref}" target="_blank" rel="noopener" style="text-decoration:underline;color:var(--teal);">WhatsApp ↗</a>`;
-      }
-      bar.style.display = 'flex';
-    }
-
-    selSlot = null;
-    $('#bookingForm').reset();
-    renderCal(); renderSlots(); updateBkSummary();
-  });
-}
-
-if ($('#downloadIcsBtn')) {
-  $('#downloadIcsBtn').addEventListener('click', () => {
-    if (lastConfirmedIcs) downloadIcsFile(lastConfirmedIcs.content, lastConfirmedIcs.dateKey);
-  });
-}
-
-/* ===== 8B. LOCAL BOOKINGS RECORD & HONEST EMAIL DISPATCH ===== */
-const BOOKINGS_LOG_KEY = "mb_bookings_log_v22";
-function loadBookingsLog() {
-  try { return JSON.parse(localStorage.getItem(BOOKINGS_LOG_KEY) || "[]"); } catch (e) { return []; }
-}
-function recordBookingLocally(entry) {
-  try {
-    const list = loadBookingsLog();
-    list.unshift(entry);
-    localStorage.setItem(BOOKINGS_LOG_KEY, JSON.stringify(list.slice(0, 30)));
-  } catch (e) {}
-  renderBookingsLog();
-}
-function renderBookingsLog() {
-  const wrap = $('#bookedLogList');
-  if (!wrap) return;
-  const list = loadBookingsLog();
-  if (!list.length) {
-    wrap.innerHTML = `<div class="bl-empty">${siteLang === 'ar' ? 'لا توجد حجوزات مسجلة بعد.' : 'No bookings recorded yet.'}</div>`;
-    return;
-  }
-  wrap.innerHTML = list.map(b => `<div class="bl-item"><strong>${b.dateLabel} · ${b.timeSlot}</strong> — ${b.name} (${b.email})<br><span style="color:var(--muted);">${b.topic}</span></div>`).join('');
-}
-if ($('#clearBookingsLogBtn')) {
-  $('#clearBookingsLogBtn').addEventListener('click', () => {
-    try { localStorage.removeItem(BOOKINGS_LOG_KEY); } catch (e) {}
-    renderBookingsLog();
-  });
-}
-renderBookingsLog();
-
-// Sync live bookings from Google Sheet if APPS_SCRIPT_URL is configured
-async function syncLiveBookingsFromSheet() {
-  if (!APPS_SCRIPT_URL) return;
-  try {
-    const res = await fetch(APPS_SCRIPT_URL, { method: 'GET' });
-    const data = await res.json();
-    if (data && data.ok && data.bookedSlotsByDate) {
-      Object.entries(data.bookedSlotsByDate).forEach(([dk, slots]) => {
-        if (!sched.bookedSlotsByDate[dk]) sched.bookedSlotsByDate[dk] = [];
-        slots.forEach(s => {
-          if (!sched.bookedSlotsByDate[dk].includes(s)) sched.bookedSlotsByDate[dk].push(s);
-        });
-      });
-      saveSched();
-      renderCal();
-      renderSlots();
-    }
-  } catch (e) {}
-}
-setTimeout(syncLiveBookingsFromSheet, 600);
-
+/* ===== 7. GENERAL CONTACT EMAIL FORM (GOOGLE APPS SCRIPT -> GMAIL & SHEETS) ===== */
 function buildMailtoHref(subject, bodyText) {
-  return `mailto:mahmoudbasha746@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
+  return `mailto:${CV_PROFILE.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
 }
-
 function buildWhatsappHref(text) {
-  return `https://wa.me/201289828638?text=${encodeURIComponent(text)}`;
+  return `${CV_PROFILE.whatsapp}?text=${encodeURIComponent(text)}`;
 }
 
-async function dispatchEmailHonest(payloadObj, mailtoSubject, mailtoBody, appsScriptPayload = null) {
-  const mailtoHref = buildMailtoHref(mailtoSubject, mailtoBody);
-  const waHref = buildWhatsappHref(mailtoSubject + "\n" + mailtoBody);
-
-  // 1. Primary: Google Apps Script (Google Sheet + Google Calendar + Gmail)
-  if (APPS_SCRIPT_URL && appsScriptPayload) {
-    try {
-      const res = await fetch(APPS_SCRIPT_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(appsScriptPayload)
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && data.ok) {
-        return { delivered: true, via: 'google', mailtoHref, waHref };
-      }
-      if (data && data.conflict) {
-        return { delivered: false, conflict: true, mailtoHref, waHref };
-      }
-    } catch (e) {}
-  }
-
-  // 2. Fallback: Original FormSubmit FormData AJAX (no CORS preflight issues)
-  try {
-    const fd = new FormData();
-    Object.entries(payloadObj).forEach(([k, v]) => fd.append(k, String(v)));
-    const res = await fetch('https://formsubmit.co/ajax/mahmoudbasha746@gmail.com', {
-      method: 'POST',
-      headers: { 'Accept': 'application/json' },
-      body: fd
-    });
-    const data = await res.json().catch(() => ({}));
-    if (res.ok && String(data.success).toLowerCase() === 'true') {
-      return { delivered: true, via: 'formsubmit', mailtoHref, waHref };
-    }
-  } catch (e) {}
-
-  return { delivered: false, via: 'none', mailtoHref, waHref };
-}
-
-/* ===== 9. GENERAL CONTACT EMAIL FORM (DIRECT GOOGLE APPS SCRIPT -> GMAIL & SHEETS) ===== */
-const contactForm = document.getElementById('contactForm');
+const contactForm = $('#contactForm');
 if (contactForm) {
   contactForm.addEventListener('submit', async e => {
     e.preventDefault();
-    const btn = document.getElementById('submitBtn');
-    const status = document.getElementById('formStatus');
-    const service = document.getElementById('svcSelect').value;
-    const name = document.getElementById('inpName').value.trim();
-    const email = document.getElementById('inpEmail').value.trim();
-    const message = document.getElementById('inpMsg').value.trim();
+    const btn = $('#submitBtn');
+    const status = $('#formStatus');
+    const service = $('#svcSelect').value;
+    const name = $('#inpName').value.trim();
+    const email = $('#inpEmail').value.trim();
+    const message = $('#inpMsg').value.trim();
+
+    if (!name || !email || !message) return;
 
     btn.disabled = true;
     btn.textContent = siteLang === 'ar' ? 'جاري الإرسال...' : 'Sending...';
     status.style.display = 'none';
 
-    const payload = JSON.stringify({
-      type: 'contact',
-      service,
-      name,
-      email,
-      message
-    });
-
+    const payload = JSON.stringify({ type: 'contact', service, name, email, message });
     let sent = false;
-    // 1. Try CORS POST to Google Apps Script (reads JSON response)
+
     try {
-      const res = await fetch(APPS_SCRIPT_URL, {
-        method: 'POST',
-        mode: 'cors',
-        redirect: 'follow',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: payload
-      });
-      if (res.ok) {
-        const data = await res.json().catch(() => ({ ok: true }));
-        if (data.ok !== false) sent = true;
-      }
-    } catch (corsErr) {
-      // 2. Google Apps Script 302 redirect CORS fallback (still executes doPost & sends Gmail!)
       try {
-        await fetch(APPS_SCRIPT_URL, {
+        const res = await fetch(APPS_SCRIPT_URL, {
           method: 'POST',
-          mode: 'no-cors',
+          mode: 'cors',
+          redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: payload
         });
-        sent = true;
-      } catch (e2) {}
-    }
+        if (res.ok) {
+          const data = await res.json().catch(() => ({ ok: true }));
+          if (data.ok !== false) sent = true;
+        }
+      } catch (corsErr) {
+        // Google Apps Script 302 redirect fallback (executes doPost & dispatches Gmail)
+        try {
+          await fetch(APPS_SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: payload
+          });
+          sent = true;
+        } catch (e2) {}
+      }
 
-    status.style.display = 'block';
-    if (sent) {
-      status.style.color = 'var(--teal)';
-      status.textContent = siteLang === 'ar'
-        ? '✓ تم إرسال رسالتك بنجاح إلى Gmail وحفظها! سأرد عليك قريباً.'
-        : '✓ Request sent successfully to Gmail & saved! I will reply shortly.';
-      const gb = document.getElementById('guideBubbleText');
-      if (gb) gb.textContent = 'Done! Your request just landed in Mahmoud\'s inbox.';
-      contactForm.reset();
-    } else {
-      const subject = `New service request (${service}) from ${name}`;
-      const bodyText = `Service: ${service}\nName / Company: ${name}\nEmail: ${email}\n\nMessage:\n${message}`;
-      const mailtoHref = buildMailtoHref(subject, bodyText);
-      const waHref = buildWhatsappHref(subject + "\n" + bodyText);
-      status.style.color = 'var(--gl)';
-      status.innerHTML = siteLang === 'ar'
-        ? `تأكد من اتصالك بالإنترنت أو ابعت مباشرة: <a href="${mailtoHref}" style="text-decoration:underline;color:var(--teal);">إيميل ↗</a> · <a href="${waHref}" target="_blank" rel="noopener" style="text-decoration:underline;color:var(--gl);">واتساب ↗</a>`
-        : `Check your connection or send directly: <a href="${mailtoHref}" style="text-decoration:underline;color:var(--teal);">Email ↗</a> · <a href="${waHref}" target="_blank" rel="noopener" style="text-decoration:underline;color:var(--gl);">WhatsApp ↗</a>`;
+      status.style.display = 'block';
+      if (sent) {
+        status.style.color = 'var(--teal)';
+        status.textContent = siteLang === 'ar'
+          ? '✓ تم إرسال رسالتك بنجاح إلى Gmail وحفظها! سأرد عليك قريباً.'
+          : '✓ Request sent successfully to Gmail & saved! I will reply shortly.';
+        const gb = $('#guideBubbleText');
+        if (gb) {
+          gb.textContent = siteLang === 'ar'
+            ? 'تم! طلبك وصل على إيميل محمود وهيتواصل معاك قريباً.'
+            : "Done! Your request just landed in Mahmoud's inbox.";
+        }
+        contactForm.reset();
+      } else {
+        const subject = `New service request (${service}) from ${name}`;
+        const bodyText = `Service: ${service}\nName / Company: ${name}\nEmail: ${email}\n\nMessage:\n${message}`;
+        const mailtoHref = buildMailtoHref(subject, bodyText);
+        const waHref = buildWhatsappHref(subject + "\n" + bodyText);
+        status.style.color = 'var(--gl)';
+        status.innerHTML = siteLang === 'ar'
+          ? `تأكد من اتصالك بالإنترنت أو ابعت مباشرة: <a href="${mailtoHref}" style="text-decoration:underline;color:var(--teal);">إيميل ↗</a> · <a href="${waHref}" target="_blank" rel="noopener" style="text-decoration:underline;color:var(--gl);">واتساب ↗</a>`
+          : `Check your connection or send directly: <a href="${mailtoHref}" style="text-decoration:underline;color:var(--teal);">Email ↗</a> · <a href="${waHref}" target="_blank" rel="noopener" style="text-decoration:underline;color:var(--gl);">WhatsApp ↗</a>`;
+      }
+    } finally {
+      btn.disabled = false;
+      btn.textContent = I18N[siteLang].f_send;
     }
-
-    btn.disabled = false;
-    btn.textContent = I18N[siteLang].f_send;
   });
 }
 
-/* ===== 10. FULL-CV + LIVE-CALENDAR SMART AI ASSISTANT ===== */
+/* ===== 8. LEVEL 1 SMART LOCAL AI ENGINE (FUZZY + CONTEXT + JD MATCHER + SCOPING + UI ACTIONS) ===== */
 const chatPanel = $('#chatPanel'), chatMessages = $('#chatMessages'), chatChips = $('#chatChips');
-let chatLang = 'en', chatInitialized = false, pendingChatBooking = null;
+let chatLang = 'en', chatInitialized = false;
+const chatState = { lastTopic: null, mode: 'normal' }; // mode: 'normal' | 'awaiting_jd' | 'awaiting_scope'
 
 const norm = s => s.toLowerCase()
   .replace(/[\u064B-\u065F\u0670]/g, '')
   .replace(/[أإآ]/g, 'ا')
   .replace(/ة/g, 'ه')
   .replace(/ى/g, 'ي')
-  .replace(/[^\w\s\u0600-\u06FF:]/g, ' ')
+  .replace(/(.)\1{2,}/g, '$1$1')
+  .replace(/[^\w\s\u0600-\u06FF:+]/g, ' ')
   .replace(/\s+/g, ' ')
   .trim();
 
@@ -1589,42 +1304,212 @@ const calcAge = () => {
   return a;
 };
 
+/* --- Live UI Page Actions Triggered From Chat --- */
+window.jumpToSectionFromChat = function(selector) {
+  if (chatPanel) chatPanel.classList.remove('open');
+  const el = $(selector);
+  if (el) el.scrollIntoView({ behavior: 'smooth' });
+};
+window.jumpToProjects = () => window.jumpToSectionFromChat('#proj');
+
+window.openProjectFromChat = function(projectIdx) {
+  if (chatPanel) chatPanel.classList.remove('open');
+  if (activeFilter !== 'all') applyProjectFilter('all');
+  const targetIdx = Math.max(0, Math.min(PROJECTS.length - 1, projectIdx));
+  goCf(targetIdx);
+  const el = $('#proj');
+  if (el) el.scrollIntoView({ behavior: 'smooth' });
+  setTimeout(() => openCaseStudy(targetIdx), 320);
+};
+
+window.openLabFromChat = function(tabKey = 'sim') {
+  if (chatPanel) chatPanel.classList.remove('open');
+  $$('.lab-tab[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tabKey));
+  $$('.lab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${tabKey}`));
+  openModal('#labModal');
+};
+
+let lastScopeDraft = { service: 'Power BI Models & Reports', msg: '' };
+window.prefillLastScope = function() {
+  window.prefillContactFromChat(lastScopeDraft.service, lastScopeDraft.msg);
+};
+
+window.prefillContactFromChat = function(serviceValue, draftMsg) {
+  if (chatPanel) chatPanel.classList.remove('open');
+  const sel = $('#svcSelect'), msg = $('#inpMsg'), nameInp = $('#inpName');
+  if (sel && serviceValue) {
+    const match = [...sel.options].find(o => o.value === serviceValue);
+    if (match) sel.value = match.value;
+  }
+  if (msg && draftMsg) msg.value = draftMsg;
+  const ct = $('#contact');
+  if (ct) ct.scrollIntoView({ behavior: 'smooth' });
+  setTimeout(() => { if (nameInp) nameInp.focus(); }, 450);
+};
+
+/* --- Skill Taxonomy for Recruiter JD Matcher --- */
+const SKILL_TAXONOMY = [
+  { label: 'Power BI', weight: 14, keys: ['power bi', 'powerbi', 'powrbi', 'pbi', 'باور بي', 'باوربي'], projects: [0, 1, 2, 3] },
+  { label: 'DAX & Semantic Models', weight: 12, keys: ['dax', 'semantic', 'star schema', 'data model', 'modeling', 'داكس', 'نمذجه'], projects: [0, 1, 3] },
+  { label: 'SQL & Databases', weight: 12, keys: ['sql', 'postgres', 'mysql', 'tsql', 't-sql', 'bigquery', 'database', 'cte', 'etl', 'سكول', 'قواعد بيانات'], projects: [0, 1] },
+  { label: 'Power Query / M', weight: 8, keys: ['power query', 'powerquery', 'etl', 'data prep', 'data cleaning', 'تنظيف البيانات'], projects: [1, 3] },
+  { label: 'Excel & Power Pivot', weight: 9, keys: ['excel', 'power pivot', 'spreadsheet', 'vba', 'pivot', 'اكسل', 'اكسيل'], projects: [6, 7, 9] },
+  { label: 'Python Analytics', weight: 9, keys: ['python', 'pandas', 'numpy', 'machine learning', 'ml', 'بايثون', 'تعلم الاله'], projects: [3] },
+  { label: 'KPI Frameworks', weight: 10, keys: ['kpi', 'okr', 'metric', 'executive', 'ceo', 'c-level', 'dashboard', 'مؤشرات اداء', 'لوحه تحكم'], projects: [0, 1, 2] },
+  { label: 'Sales & Forecasting', weight: 9, keys: ['sales', 'forecast', 'demand', 'revenue', 'pipeline', 'commercial', 'مبيعات', 'تنبؤ'], projects: [2, 6, 7] },
+  { label: 'Finance & Receivables', weight: 9, keys: ['finance', 'financial', 'ar', 'receivable', 'collection', 'cash', 'bad debt', 'contract', 'ماليه', 'تحصيل', 'مديونيات', 'عقود'], projects: [0, 1] },
+  { label: 'Marketing & ROAS', weight: 8, keys: ['marketing', 'roas', 'cpl', 'cac', 'meta', 'tiktok', 'ads', 'lead', 'تسويق', 'اعلانات'], projects: [2] },
+  { label: 'Operations & Inventory', weight: 8, keys: ['operations', 'inventory', 'supply chain', 'stock', 'delay', 'schedule', 'عمليات', 'مخزون', 'توريد'], projects: [3] },
+  { label: 'Automation / Apps Script', weight: 7, keys: ['automation', 'automate', 'apps script', 'google sheets', 'workflow', 'اتمته', 'تلقائي'], projects: [0, 1] },
+  { label: 'Team Lead & Mentoring', weight: 10, keys: ['lead', 'senior', 'manager', 'mentor', 'stakeholder', 'strategy', 'leadership', 'قياده', 'اداره فريق'], projects: [0, 1] },
+  { label: 'Statistics', weight: 7, keys: ['statistics', 'statistical', 'probability', 'regression', 'ab test', 'احصاء'], projects: [3, 9] }
+];
+
+function analyzeJobDescription(raw, lang) {
+  const q = norm(raw);
+  const matched = [];
+  let matchedWeight = 0;
+  const projHits = {};
+
+  SKILL_TAXONOMY.forEach(sk => {
+    if (sk.keys.some(k => q.includes(norm(k)))) {
+      matched.push(sk.label);
+      matchedWeight += sk.weight;
+      sk.projects.forEach(pi => { projHits[pi] = (projHits[pi] || 0) + sk.weight; });
+    }
+  });
+
+  if (!matched.length) {
+    return lang === 'ar'
+      ? `ملقتش مهارات تحليل بيانات واضحة في النص ده. جرب تلصق متطلبات الوظيفة (زي Power BI، SQL، DAX، Python، KPIs، Forecasting) عشان أحسبلك نسبة التطابق بدقة!`
+      : `I couldn't spot specific analytics requirements in that text yet. Paste the role's skills/responsibilities (e.g., Power BI, SQL, DAX, Python, KPIs, Forecasting) and I'll calculate an instant fit score!`;
+  }
+
+  // Honest scaled score based on matched analytics skills
+  const score = Math.min(98, Math.max(58, Math.round(52 + Math.min(46, matchedWeight * 0.72))));
+  const topProjIdxs = Object.entries(projHits)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 2)
+    .map(([i]) => Number(i));
+
+  const pillsHtml = matched.slice(0, 7).map(m => `<span class="ai-pill">✓ ${escapeHtml(m)}</span>`).join('');
+  const projBtns = topProjIdxs.map(pi => {
+    const title = (PROJECTS[pi][lang] || PROJECTS[pi].en).title;
+    const shortTitle = title.length > 28 ? title.slice(0, 27) + '…' : title;
+    return `<button type="button" class="chat-slot-pick" onclick="openProjectFromChat(${pi})">📊 ${escapeHtml(shortTitle)}</button>`;
+  }).join('');
+
+  chatState.lastTopic = 'jd';
+  chatState.mode = 'normal';
+
+  return lang === 'ar'
+    ? `🎯 <strong>تطابق قوي بنسبة ${score}% مع متطلبات الوظيفة</strong>
+       <div class="ai-meter"><div class="ai-meter-fill" style="width:${score}%"></div></div>
+       <div class="ai-skill-pills">${pillsHtml}</div>
+       محمود يغطي المتطلبات دي بخبرة <strong>+8 سنوات</strong> وقيادة قسم التحليل في PLANSEE. افتح أقرب مشاريع تثبت الخبرة دي:
+       <div class="chat-slot-picks">${projBtns}<button type="button" class="chat-slot-pick gold" onclick="openBookingModal()">📅 احجز مقابلة</button></div>`
+    : `🎯 <strong>Strong ${score}% Role Fit Detected</strong>
+       <div class="ai-meter"><div class="ai-meter-fill" style="width:${score}%"></div></div>
+       <div class="ai-skill-pills">${pillsHtml}</div>
+       Mahmoud backs these exact requirements with <strong>8+ years</strong> of BI leadership at PLANSEE &amp; 150+ systems. Inspect the closest proof-of-work:
+       <div class="chat-slot-picks">${projBtns}<button type="button" class="chat-slot-pick gold" onclick="openBookingModal()">📅 Book Interview</button></div>`;
+}
+
+/* --- Smart Client Need / Scoping Recommender --- */
+function analyzeClientNeed(raw, lang) {
+  const q = norm(raw);
+  let service = 'Power BI Models & Reports';
+  let serviceAr = 'نماذج وتقارير Power BI';
+  let projIdx = 0;
+
+  if (/(forecast|predict|demand|sales|revenue|تنبؤ|مبيعات|ايراد)/.test(q)) {
+    service = 'Sales Analysis & Forecasting';
+    serviceAr = 'تحليل المبيعات والتنبؤ بالطلب';
+    projIdx = 3;
+  } else if (/(roas|ads|marketing|meta|tiktok|leads|cpl|تسويق|اعلانات|حملات)/.test(q)) {
+    service = 'KPI Frameworks & Tracking';
+    serviceAr = 'بناء ومتابعة منظومات KPIs';
+    projIdx = 2;
+  } else if (/(automat|manual|copy paste|script|sheets|pipeline|اتمته|يدوي|شيتات|تقارير متكرره)/.test(q)) {
+    service = 'Automation & Internal Tools';
+    serviceAr = 'أتمتة التقارير والأدوات الداخلية';
+    projIdx = 1;
+  } else if (/(kpi|framework|ceo|executive|board|مؤشرات|اداره عليا)/.test(q)) {
+    service = 'KPI Frameworks & Tracking';
+    serviceAr = 'بناء ومتابعة منظومات KPIs';
+    projIdx = 0;
+  } else if (/(consult|advic|audit|review|mentor|استشاره|مراجعه|توجيه)/.test(q)) {
+    service = '1-on-1 Data & BI Consulting';
+    serviceAr = 'استشارة فردية في البيانات و BI';
+    projIdx = 0;
+  } else if (/(finance|collection|receivable|debt|cash|ماليه|تحصيل|مديونيات)/.test(q)) {
+    service = 'Power BI Models & Reports';
+    serviceAr = 'نماذج وتقارير Power BI';
+    projIdx = 1;
+  }
+
+  const projTitle = (PROJECTS[projIdx][lang] || PROJECTS[projIdx].en).title;
+  lastScopeDraft = { service, msg: raw.slice(0, 260).replace(/\s+/g, ' ').trim() };
+  chatState.lastTopic = 'scope';
+  chatState.mode = 'normal';
+
+  return lang === 'ar'
+    ? `🧩 <strong>التوصية الأنسب لاحتياجك:</strong><br>
+       • <strong>الخدمة المقترحة:</strong> ${serviceAr}<br>
+       • <strong>أقرب نظام مشابه نفّذه محمود:</strong> ${escapeHtml(projTitle)}<br>
+       أقدر أفتحلك تفاصيل النظام ده أو أملى لك فورم التواصل تلقائياً بالخدمة المناسبة:
+       <div class="chat-slot-picks">
+         <button type="button" class="chat-slot-pick" onclick="openProjectFromChat(${projIdx})">📊 عرض المشروع</button>
+         <button type="button" class="chat-slot-pick gold" onclick="prefillLastScope()">⚡ ملء فورم التواصل</button>
+         <button type="button" class="chat-slot-pick" onclick="openBookingModal()">📅 حجز مكالمة</button>
+       </div>`
+    : `🧩 <strong>Recommended Solution for Your Challenge:</strong><br>
+       • <strong>Best-Fit Service:</strong> ${service}<br>
+       • <strong>Closest System Mahmoud Built:</strong> ${escapeHtml(projTitle)}<br>
+       Want to inspect that case study or auto-fill the project request form in one click?
+       <div class="chat-slot-picks">
+         <button type="button" class="chat-slot-pick" onclick="openProjectFromChat(${projIdx})">📊 View Case Study</button>
+         <button type="button" class="chat-slot-pick gold" onclick="prefillLastScope()">⚡ Prefill Contact Form</button>
+         <button type="button" class="chat-slot-pick" onclick="openBookingModal()">📅 Book 30-Min Call</button>
+       </div>`;
+}
+
 const CHAT_UI = {
   en: {
     title: "Mahmoud's AI Guide",
-    sub: "CV & Live Calendar Assistant",
+    sub: "Smart CV · JD Matcher · BI Advisor",
     langBtn: "عربي",
-    ph: "Ask nearest slot, book 2 PM, age, CV...",
+    ph: "Paste a JD, describe a need, or ask anything...",
     cv: "📄 CV",
     about: "👤 About",
     book: "📅 Reserve Call",
-    intro: "Hi! I know Mahmoud Basha's full CV and live schedule — ask me for the nearest available slot, book a call directly here, or ask about his background, age, experience, and certifications.",
-    voice: "Good day. Analytics interface online. Welcome to Mahmoud Basha's portfolio. Ask me about available consulting slots or his experience.",
+    intro: "Hi! I'm Mahmoud's smart portfolio assistant. You can <strong>paste a Job Description</strong> for an instant match score, <strong>describe a business data problem</strong> to get a recommended BI solution, or ask anything about his CV and projects.",
+    voice: "Good day. Welcome to Mahmoud Basha's portfolio. You can match a job description, explore his enterprise Power BI systems, or book a 30-minute consulting call.",
     chips: [
-      { l: "Nearest Free Slot?", q: "What is the nearest available slot?" },
-      { l: "Book Tomorrow 2 PM", q: "Book a call tomorrow at 2 PM" },
-      { l: "Where is he from?", q: "Where is Mahmoud from and how old is he?" },
-      { l: "Experience & Certs", q: "What is his experience and certifications?" }
+      { l: "🎯 Match a Job (JD)", q: "I want to match a job description" },
+      { l: "🧩 Recommend a Solution", q: "Help me pick the right BI service for my company" },
+      { l: "📊 Top BI Systems", q: "Show me his top enterprise BI projects" },
+      { l: "⚡ Open Data Lab", q: "Show me DAX and SQL samples in the Data Lab" }
     ],
-    offTopic: "I'm strictly focused on <strong>Mahmoud Basha's CV, analytics work, and live consultation booking</strong>. Ask me for the nearest available slot, book a call, or ask about his experience and skills!"
+    offTopic: "I'm specialized in <strong>Mahmoud Basha's CV, enterprise BI projects, JD matching, and consulting services</strong>. Try pasting a job description, describing a reporting problem, or asking about his skills &amp; certs!"
   },
   ar: {
     title: "مساعد محمود باشا الذكي",
-    sub: "حافظ الـ CV ومربوط بالكالندر الحي",
+    sub: "مساعد الـ CV · مطابقة الوظائف · مستشار BI",
     langBtn: "EN",
-    ph: "اسأل عن أقرب ميعاد فاضي، احجز الساعة 2، أو الـ CV...",
+    ph: "الصق وصف وظيفة، اشرح مشكلتك، أو اسأل عن الـ CV...",
     cv: "📄 الـ CV",
     about: "👤 عن محمود",
     book: "📅 احجز كول",
-    intro: "أهلاً بك! أنا حافظ كل الـ CV بتاع محمود باشا ومربوط بالكالندر الحي — تقدر تسألني عن أقرب ميعاد فاضي، أو تحجز ميعاد مباشرة من هنا، أو تسأل عن خبراته وشهاداته.",
-    voice: "أهلاً بك. تم تفعيل المساعد الذكي لبورتفوليو محمود باشا. تقدر تسألني عن أقرب ميعاد متاح أو خبراته.",
+    intro: "أهلاً بك! أنا مساعد محمود باشا الذكي. تقدر <strong>تلصق وصف وظيفة</strong> عشان أحسبلك نسبة التطابق فوراً، أو <strong>تشرح تحدي البيانات في شركتك</strong> وأرشحلك الحل وأملى لك الفورم، أو تسألني أي حاجة عن خبراته ومشاريعه.",
+    voice: "أهلاً بك في بورتفوليو محمود باشا. تقدر تطابق وصف وظيفة، أو تستعرض أنظمة Power BI، أو تحجز مكالمة استشارية مباشرة.",
     chips: [
-      { l: "أقرب ميعاد فاضي؟", q: "ايه اقرب معاد فاضي؟" },
-      { l: "احجز بكرة الساعة 2", q: "احجز معاد بكرة الساعة 2" },
-      { l: "هو منين وعمره كام؟", q: "هو منين وعمره قد ايه؟" },
-      { l: "الخبرات والشهادات", q: "ايه خبراته وشهاداته؟" }
+      { l: "🎯 طابق وصف وظيفة", q: "عايز اطابق وصف وظيفة مع مهارات محمود" },
+      { l: "🧩 رشّح لي حل لشركتي", q: "ساعدني اختار الخدمة المناسبة لشركتي" },
+      { l: "📊 أهم أنظمة الـ BI", q: "وريني أهم مشاريعه المؤسسية" },
+      { l: "⚡ افتح مختبر البيانات", q: "وريني أمثلة DAX و SQL في المختبر" }
     ],
-    offTopic: "أنا مخصص للإجابة عن <strong>محمود باشا، الـ CV بتاعه، وحجز المواعيد المتاحة</strong> فقط. اسألني عن أقرب ميعاد فاضي أو احجز ميعاد مباشر!"
+    offTopic: "أنا مخصص للرد عن <strong>محمود باشا، الـ CV، مطابقة الوظائف (JD)، وترشيح حلول الـ BI</strong>. جرب تلصق وصف وظيفة أو تشرح مشكلة تقارير في شركتك!"
   }
 };
 
@@ -1636,139 +1521,116 @@ function appendChat(html, who = 'bot') {
   chatMessages.scrollTop = chatMessages.scrollHeight;
 }
 
-window.pickChatSlot = function(dateKey, slot) {
-  pendingChatBooking = { dateKey, slot };
-  const lang = chatLang;
-  appendChat(lang === 'ar'
-    ? `ممتاز! اخترت يوم <strong>${fmtDate(dateKey)}</strong> الساعة <strong>${slot}</strong>.<br>اكتب <strong>اسمك (أو اسم الشركة) وإيميلك</strong> في رسالة واحدة لتأكيد الحجز فوراً (مثال: <em>أحمد حسن - ahmed@company.com</em>).`
-    : `Great! Selected <strong>${fmtDate(dateKey)}</strong> at <strong>${slot}</strong>.<br>Reply with your <strong>Name/Company and Email</strong> to confirm immediately (e.g., <em>Ahmed Hassan - ahmed@company.com</em>).`, 'bot');
-};
-
-function resolveRequestedDate(q) {
-  const dt = new Date(today);
-  if (/(tomorrow|بكره|غدا)/.test(q)) {
-    dt.setDate(today.getDate() + 1);
-    return toKey(dt.getFullYear(), dt.getMonth(), dt.getDate());
-  }
-  const dayMap = [
-    { idx: 0, keys: ['sunday', 'sun', 'الاحد', 'حد'] },
-    { idx: 1, keys: ['monday', 'mon', 'الاثنين', 'اتنين'] },
-    { idx: 2, keys: ['tuesday', 'tue', 'الثلاثاء', 'تلات'] },
-    { idx: 3, keys: ['wednesday', 'wed', 'الاربعاء', 'اربع'] },
-    { idx: 4, keys: ['thursday', 'thu', 'الخميس', 'خميس'] },
-    { idx: 5, keys: ['friday', 'fri', 'الجمعه', 'جمعه'] },
-    { idx: 6, keys: ['saturday', 'sat', 'السبت', 'سبت'] }
-  ];
-  for (const d of dayMap) {
-    if (d.keys.some(k => q.includes(k))) {
-      for (let i = 1; i <= 14; i++) {
-        const cand = new Date(today);
-        cand.setDate(today.getDate() + i);
-        if (cand.getDay() === d.idx) return toKey(cand.getFullYear(), cand.getMonth(), cand.getDate());
-      }
-    }
-  }
-  const upcoming = getNextAvailableDays(1);
-  return upcoming.length ? upcoming[0].dateKey : null;
-}
-
 function getAiReply(raw) {
   const q = norm(raw);
   const lang = /[\u0600-\u06FF]/.test(raw) ? 'ar' : chatLang;
   const has = l => l.some(k => q.includes(norm(k)));
 
-  // Step 2 of in-chat booking: capture Name & Email -> One-click confirm + .ics download!
-  if (pendingChatBooking) {
-    const emailMatch = raw.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
-    if (emailMatch) {
-      const email = emailMatch[0];
-      const namePart = raw.replace(email, '').replace(/[-–|,]/g, ' ').trim() || 'Portfolio Guest';
-      const { dateKey, slot } = pendingChatBooking;
-      pendingChatBooking = null;
-
-      if (isSlotBlocked(dateKey, slot)) {
-        const avail = getOpenSlotsForDate(dateKey);
-        return lang === 'ar'
-          ? `عذراً، ميعاد <strong>${slot}</strong> اتقفل للتو. المواعيد المتاحة في نفس اليوم: ${avail.slice(0, 5).map(s => `<button type="button" class="chat-slot-pick" onclick="pickChatSlot('${dateKey}','${s}')">${s}</button>`).join('')}`
-          : `Sorry, <strong>${slot}</strong> was just taken. Available slots that day: ${avail.slice(0, 5).map(s => `<button type="button" class="chat-slot-pick" onclick="pickChatSlot('${dateKey}','${s}')">${s}</button>`).join('')}`;
-      }
-
-      if (!sched.bookedSlotsByDate[dateKey]) sched.bookedSlotsByDate[dateKey] = [];
-      sched.bookedSlotsByDate[dateKey].push(slot);
-      saveSched();
-      renderCal(); renderSlots();
-
-      lastConfirmedIcs = {
-        content: buildIcsContent(dateKey, slot, namePart, '30-Min Consultation via AI Guide'),
-        dateKey
-      };
-
-      recordBookingLocally({
-        dateKey,
-        dateLabel: fmtDate(dateKey),
-        timeSlot: slot,
-        name: namePart,
-        email,
-        topic: '30-Min Consultation via AI Chat'
-      });
-
-      const aiSubj = `30-Min Call Booking (AI Chat): ${namePart} (${fmtDate(dateKey)} · ${slot})`;
-      const aiBody = `30-Min Consulting Call\nDate: ${fmtDate(dateKey)}\nTime: ${slot} (Cairo, GMT+2)\nName / Company: ${namePart}\nEmail: ${email}\nSource: AI Assistant`;
-      const mailtoLink = buildMailtoHref(aiSubj, aiBody);
-      const waLink = buildWhatsappHref(aiSubj + "\n" + aiBody);
-
-      dispatchEmailHonest({
-        _captcha: 'false',
-        _template: 'table',
-        _subject: aiSubj,
-        Date: fmtDate(dateKey),
-        'Time Slot': `${slot} (Cairo Time, GMT+2)`,
-        'Name / Company': namePart,
-        Email: email,
-        Source: 'AI Portfolio Assistant'
-      }, aiSubj, aiBody, {
-        type: 'booking',
-        dateKey,
-        dateLabel: fmtDate(dateKey),
-        timeSlot: slot,
-        name: namePart,
-        email,
-        topic: '30-Min Consultation via AI Chat',
-        source: 'AI Assistant'
-      });
-
-      return lang === 'ar'
-        ? `✅ <strong>تم تسجيل حجزك!</strong><br>• التاريخ: <strong>${fmtDate(dateKey)}</strong><br>• الساعة: <strong>${slot}</strong> (توقيت القاهرة)<br>• الاسم: ${namePart}<br><div class="chat-slot-picks"><button type="button" class="chat-slot-pick" onclick="downloadIcsFile(lastConfirmedIcs.content, '${dateKey}')">⬇ دعوة (.ics)</button><a class="chat-slot-pick" href="${mailtoLink}" style="text-decoration:none;">✉ إيميل</a><a class="chat-slot-pick" href="${waLink}" target="_blank" rel="noopener" style="text-decoration:none;">💬 واتساب</a></div>`
-        : `✅ <strong>Booking Recorded!</strong><br>• Date: <strong>${fmtDate(dateKey)}</strong><br>• Time: <strong>${slot}</strong> (Cairo, GMT+2)<br>• Name: ${namePart}<br><div class="chat-slot-picks"><button type="button" class="chat-slot-pick" onclick="downloadIcsFile(lastConfirmedIcs.content, '${dateKey}')">⬇ .ics Invite</button><a class="chat-slot-pick" href="${mailtoLink}" style="text-decoration:none;">✉ Email</a><a class="chat-slot-pick" href="${waLink}" target="_blank" rel="noopener" style="text-decoration:none;">💬 WhatsApp</a></div>`;
-    } else if (!has(['cancel', 'الغاء', 'الغي'])) {
-      return lang === 'ar'
-        ? `من فضلك اكتب <strong>إيميلك</strong> مع اسمك لتأكيد ميعاد <strong>${fmtDate(pendingChatBooking.dateKey)} (${pendingChatBooking.slot})</strong>، أو اكتب "إلغاء".`
-        : `Please include your <strong>email address</strong> along with your name to confirm <strong>${fmtDate(pendingChatBooking.dateKey)} (${pendingChatBooking.slot})</strong>, or type "cancel".`;
-    } else {
-      pendingChatBooking = null;
-      return lang === 'ar' ? 'تم إلغاء الحجز.' : 'Booking cancelled.';
+  // 1. Handle active conversational modes (awaiting JD or awaiting Client Problem)
+  if (chatState.mode === 'awaiting_jd') {
+    if (has(['cancel', 'back', 'الغاء', 'رجوع'])) {
+      chatState.mode = 'normal';
+      return lang === 'ar' ? 'تم الإلغاء. كيف أقدر أساعدك؟' : 'Cancelled. How else can I help?';
     }
+    return analyzeJobDescription(raw, lang);
+  }
+  if (chatState.mode === 'awaiting_scope') {
+    if (has(['cancel', 'back', 'الغاء', 'رجوع'])) {
+      chatState.mode = 'normal';
+      return lang === 'ar' ? 'تم الإلغاء. كيف أقدر أساعدك؟' : 'Cancelled. How else can I help?';
+    }
+    return analyzeClientNeed(raw, lang);
   }
 
-  // Live Cal.com Calendar Booking & Nearest Available Slot
-  if (has(['nearest', 'next available', 'earliest', 'free slot', 'available slot', 'open slot', 'when are you free', 'book', 'reserve', 'schedule', 'appointment', 'اقرب معاد', 'اقرب ميعاد', 'معاد فاضي', 'ميعاد فاضي', 'مواعيد فاضيه', 'مواعيد متاحه', 'امتي فاضي', 'متاح امتي', 'احجز', 'حجز', 'عايز معاد', 'عايز ميعاد', 'مكالمه', 'كول'])) {
-    return lang === 'ar'
-      ? `كالندر محمود مربوط مباشرة بـ <strong>Google Calendar &amp; Google Meet</strong> عبر Cal.com عشان تشوف المواعيد الفاضية لحظياً وتحجز بضغطة واحدة:<div class="chat-slot-picks"><button type="button" class="chat-slot-pick" onclick="openBookingModal()">📅 فتح كالندر الحجز المباشر</button><a class="chat-slot-pick" href="${CAL_DIRECT_URL}" target="_blank" rel="noopener" style="text-decoration:none;">رابط Cal.com ↗</a></div>`
-      : `Mahmoud's schedule is synced live with <strong>Google Calendar &amp; Google Meet</strong> via Cal.com so you can see real-time openings and book instantly:<div class="chat-slot-picks"><button type="button" class="chat-slot-pick" onclick="openBookingModal()">📅 Open Live Calendar</button><a class="chat-slot-pick" href="${CAL_DIRECT_URL}" target="_blank" rel="noopener" style="text-decoration:none;">Cal.com Direct ↗</a></div>`;
+  // 2. Auto-detect pasted Job Description (>= 75 chars with role/requirement signals)
+  if (raw.length >= 75 && has(['responsibilities', 'requirements', 'qualifications', 'seeking', 'hiring', 'role', 'candidate', 'power bi', 'sql', 'مطلوب', 'متطلبات', 'المؤهلات', 'وظيفه', 'خبره في'])) {
+    return analyzeJobDescription(raw, lang);
   }
 
-  // Greeting
-  if (has(['hi', 'hello', 'hey', 'salam', 'اهلا', 'السلام', 'ازيك', 'مرحبا']) && q.split(' ').length <= 4) {
+  // 3. Explicit JD Matcher trigger
+  if (has(['match a job', 'job description', 'jd match', 'fit score', 'طابق وصف', 'وصف وظيفه', 'نسبه التطابق', 'مناسب للوظيفه'])) {
+    chatState.mode = 'awaiting_jd';
     return lang === 'ar'
-      ? "أهلاً بك! 👋 اسألني عن أقرب ميعاد فاضي، احجز كول، أو اسأل عن أي تفصيلة في الـ CV."
-      : "Hello! 👋 Ask me for the nearest available slot, book a call, or ask anything from Mahmoud's CV.";
+      ? `🎯 ممتاز! <strong>الصق وصف الوظيفة (Job Description)</strong> أو المهارات المطلوبة في الرسالة الجاية، وهحسبلك فوراً نسبة تطابق محمود + أقرب المشاريع اللي تثبت خبرته.`
+      : `🎯 Ready! <strong>Paste the Job Description</strong> or key skill requirements in your next message, and I'll score Mahmoud's fit and surface the closest matching case studies.`;
+  }
+
+  // 4. Explicit Client Solution Recommender trigger
+  if (has(['recommend a solution', 'pick the right', 'right bi service', 'for my company', 'رشح لي حل', 'الخدمه المناسبه', 'لشركتي', 'مشكله بيانات'])) {
+    chatState.mode = 'awaiting_scope';
+    return lang === 'ar'
+      ? `🧩 احكيلي في سطر أو سطرين إيه التحدي اللي عندكم (مثلاً: <em>"تقارير المبيعات في إكسل متلخبطة ومحتاجين داشبورد Power BI"</em> أو <em>"عايزين نقيس ROAS الإعلانات"</em>) وهقولك أنسب خدمة ومشروع مشابه!`
+      : `🧩 Tell me in 1–2 sentences what your team is struggling with (e.g., <em>"Messy Excel sales reports that need automated Power BI dashboards"</em> or <em>"Tracking Meta &amp; TikTok ROAS"</em>) and I'll recommend the best service &amp; matching system!`;
+  }
+
+  // 5. Auto-detect client problem statement (medium sentence expressing a need)
+  if (q.split(' ').length >= 5 && has(['we need', 'our team', 'my company', 'messy', 'struggling', 'automate our', 'build us', 'عايزين', 'محتاجين', 'عندنا مشكله', 'في شركتنا', 'شيتات متلخبطه', 'نعمل داشبورد'])) {
+    return analyzeClientNeed(raw, lang);
+  }
+
+  // 6. Contextual follow-ups based on lastTopic
+  if (chatState.lastTopic === 'projects' && has(['first', '1st', 'radar', 'الاول', 'رادار'])) {
+    return lang === 'ar'
+      ? `فتحتلك تفاصيل <strong>الرادار التنفيذي للعقود والعملاء (464.29M جنيه)</strong>:<div class="chat-slot-picks"><button type="button" class="chat-slot-pick" onclick="openProjectFromChat(0)">📊 فتح الـ Case Study الآن</button></div>`
+      : `Opening <strong>Executive Radar — Contracts &amp; Clients 2026 (464.29M EGP)</strong>:<div class="chat-slot-picks"><button type="button" class="chat-slot-pick" onclick="openProjectFromChat(0)">📊 Open Case Study Now</button></div>`;
+  }
+  if (chatState.lastTopic === 'projects' && has(['second', '2nd', 'finance', 'التاني', 'مالي'])) {
+    return lang === 'ar'
+      ? `تفاصيل <strong>مركز القيادة المالي ومتابعة العملاء (تحصيل 94.7%)</strong>:<div class="chat-slot-picks"><button type="button" class="chat-slot-pick" onclick="openProjectFromChat(1)">📊 فتح الـ Case Study الآن</button></div>`
+      : `Opening <strong>Executive Client &amp; Financial Command Center (94.7% collection)</strong>:<div class="chat-slot-picks"><button type="button" class="chat-slot-pick" onclick="openProjectFromChat(1)">📊 Open Case Study Now</button></div>`;
+  }
+  if (chatState.lastTopic === 'plansee' && has(['how long', 'when', 'duration', 'dates', 'كام سنه', 'امتي', 'من امتي', 'مده'])) {
+    return lang === 'ar'
+      ? `انضم لـ <strong>PLANSEE</strong> في <strong>مارس 2025</strong> كـ Senior Data Analyst، وتمت ترقيته إلى <strong>Lead Data Analyst</strong> في <strong>يناير 2026</strong> وحتى الآن.`
+      : `Mahmoud joined <strong>PLANSEE</strong> in <strong>March 2025</strong> as Senior Data Analyst and was promoted to <strong>Lead Data Analyst</strong> in <strong>January 2026</strong> (Present).`;
+  }
+
+  // 7. Data Lab / Live Code Samples Trigger
+  if (has(['data lab', 'lab', 'dax sample', 'sql sample', 'what if', 'simulator', 'مختبر', 'امثله dax', 'امثله sql', 'محاكاه'])) {
+    const tab = has(['sql']) ? 'sql' : has(['dax']) ? 'dax' : 'sim';
+    chatState.lastTopic = 'lab';
+    return lang === 'ar'
+      ? `⚡ تقدر تجرب محاكي التوقعات (What-If Revenue &amp; Net Profit) وتنسخ أكواد <strong>DAX</strong> و <strong>SQL</strong> الحقيقية مباشرة من مختبر البيانات:<div class="chat-slot-picks"><button type="button" class="chat-slot-pick gold" onclick="openLabFromChat('${tab}')">⚡ فتح مختبر البيانات</button><button type="button" class="chat-slot-pick" onclick="openLabFromChat('dax')">DAX</button><button type="button" class="chat-slot-pick" onclick="openLabFromChat('sql')">SQL</button></div>`
+      : `⚡ Try the live What-If Revenue &amp; Net Profit simulator or inspect real production <strong>DAX</strong> &amp; <strong>SQL</strong> queries right inside the Data Lab:<div class="chat-slot-picks"><button type="button" class="chat-slot-pick gold" onclick="openLabFromChat('${tab}')">⚡ Open Data Lab</button><button type="button" class="chat-slot-pick" onclick="openLabFromChat('dax')">DAX</button><button type="button" class="chat-slot-pick" onclick="openLabFromChat('sql')">SQL</button></div>`;
+  }
+
+  // 8. Live Cal.com Booking
+  if (has(['nearest', 'next available', 'earliest', 'free slot', 'available slot', 'open slot', 'when are you free', 'book', 'reserve', 'schedule', 'appointment', 'call', 'cal.com', 'interview', 'اقرب معاد', 'اقرب ميعاد', 'معاد فاضي', 'ميعاد فاضي', 'مواعيد فاضيه', 'مواعيد متاحه', 'امتي فاضي', 'متاح امتي', 'احجز', 'حجز', 'عايز معاد', 'عايز ميعاد', 'مكالمه', 'كول', 'مقابله', 'انترفيو'])) {
+    chatState.lastTopic = 'booking';
+    return lang === 'ar'
+      ? `كالندر محمود مربوط لحظياً بـ <strong>Google Calendar &amp; Google Meet</strong> عبر Cal.com عشان تختار الميعاد المناسب وتحجز بضغطة واحدة:<div class="chat-slot-picks"><button type="button" class="chat-slot-pick gold" onclick="openBookingModal()">📅 فتح كالندر الحجز المباشر</button><a class="chat-slot-pick" href="${CAL_DIRECT_URL}" target="_blank" rel="noopener" style="text-decoration:none;">رابط Cal.com ↗</a></div>`
+      : `Mahmoud's schedule is synced live with <strong>Google Calendar &amp; Google Meet</strong> via Cal.com so you can pick an open slot and book instantly:<div class="chat-slot-picks"><button type="button" class="chat-slot-pick gold" onclick="openBookingModal()">📅 Open Live Calendar</button><a class="chat-slot-pick" href="${CAL_DIRECT_URL}" target="_blank" rel="noopener" style="text-decoration:none;">Cal.com Direct ↗</a></div>`;
+  }
+
+  // 9. Greeting
+  if (has(['hi', 'hello', 'hey', 'salam', 'اهلا', 'السلام', 'ازيك', 'مرحبا', 'صباح', 'مساء']) && q.split(' ').length <= 4) {
+    return lang === 'ar'
+      ? "أهلاً بك! 👋 تقدر تسألني عن مشاريع محمود، تلصق وصف وظيفة لمطابقته فوراً، أو تشرح تحدي بيانات في شركتك وأرشحلك الحل."
+      : "Hello! 👋 Ask about Mahmoud's enterprise BI systems, paste a Job Description for an instant fit score, or describe your data challenge!";
   }
 
   const out = [];
-  if (has(['منين', 'من فين', 'بلده', 'جنسيه', 'مصري', 'مصر', 'عايش', 'ساكن', 'مقيم', 'عنوان', 'القاهره', 'عين شمس', 'where is he from', 'from where', 'nationality', 'egypt', 'cairo', 'location', 'live', 'based'])) {
+  if (has(['price', 'pricing', 'cost', 'rate', 'budget', 'quote', 'fees', 'سعر', 'اسعار', 'تكلفه', 'بكام', 'ميزانيه', 'تسعير'])) {
+    chatState.lastTopic = 'pricing';
+    out.push(lang === 'ar'
+      ? `<strong>التسعير ونطاق العمل:</strong> يعتمد على حجم مصادر البيانات وعدد اللوحات ومستوى الأتمتة. أسرع طريقة هي مكالمة استكشافية 30 دقيقة (أو إرسال ملخص سريع) لتحديد النطاق والتكلفة بدقة.<div class="chat-slot-picks"><button type="button" class="chat-slot-pick gold" onclick="openBookingModal()">📅 احجز مكالمة 30 دقيقة</button><button type="button" class="chat-slot-pick" onclick="prefillContactFromChat('1-on-1 Data & BI Consulting', 'Requesting project scope and pricing estimate.')">⚡ اطلب عرض سعر</button></div>`
+      : `<strong>Pricing &amp; Scoping:</strong> Depends on data sources, semantic model complexity, and automation scope. The fastest path is a focused 30-min call or quick brief so Mahmoud can share a clear proposal.<div class="chat-slot-picks"><button type="button" class="chat-slot-pick gold" onclick="openBookingModal()">📅 Reserve 30-Min Call</button><button type="button" class="chat-slot-pick" onclick="prefillContactFromChat('1-on-1 Data & BI Consulting', 'Requesting project scope and pricing estimate.')">⚡ Request Proposal</button></div>`);
+  }
+  if (has(['available', 'remote', 'relocate', 'hire', 'full time', 'part time', 'contract', 'متاح', 'ريموت', 'عن بعد', 'توظيف', 'شغل'])) {
+    out.push(lang === 'ar'
+      ? `<strong>التفرغ والعمل:</strong> محمود متاح حالياً للاستشارات الفردية (BI Advisory)، ومشاريع Power BI المتكاملة، وفرص القيادة الاستراتيجية (عن بُعد أو في القاهرة).`
+      : `<strong>Availability:</strong> Mahmoud is open to executive BI consulting engagements, end-to-end Power BI system builds, and senior/lead advisory roles (remote globally or Cairo-based).`);
+  }
+  if (has(['project', 'dashboard', 'portfolio', 'radar', 'roas', 'work sample', 'systems', 'مشاريع', 'مشروع', 'داشبورد', 'لوحات', 'اعمال', 'شغله', 'انظمه'])) {
+    chatState.lastTopic = 'projects';
+    out.push(lang === 'ar'
+      ? `<strong>أبرز 4 أنظمة BI مؤسسية (اضغط لفتح التفاصيل فوراً):</strong><br>• <strong>الرادار التنفيذي للعقود:</strong> 362 مشروعاً · 464.29M جنيه.<br>• <strong>مركز القيادة المالي:</strong> معدل تحصيل 94.7% عبر 877 عقداً.<br>• <strong>مركز قيادة التسويق:</strong> عائد 9.4x على Meta و TikTok.<br>• <strong>توقع تأخر المشاريع والمخزون:</strong> تقليص التأخير من 18.2 إلى 11.4 يوماً.<div class="chat-slot-picks"><button type="button" class="chat-slot-pick" onclick="openProjectFromChat(0)">01 الرادار التنفيذي</button><button type="button" class="chat-slot-pick" onclick="openProjectFromChat(1)">02 المالي</button><button type="button" class="chat-slot-pick" onclick="openProjectFromChat(2)">03 التسويق</button><button type="button" class="chat-slot-pick" onclick="openProjectFromChat(3)">04 العمليات</button></div>`
+      : `<strong>Top 4 Enterprise BI Systems (click any to open its Case Study):</strong><br>• <strong>Executive Radar:</strong> 362 projects · 464.29M EGP portfolio.<br>• <strong>Financial Command Center:</strong> 94.7% collection rate across 877 contracts.<br>• <strong>Marketing ROAS Center:</strong> 9.4x blended ROAS (Meta &amp; TikTok).<br>• <strong>Operations Delay Forecasting:</strong> Cut avg delay from 18.2 to 11.4 days.<div class="chat-slot-picks"><button type="button" class="chat-slot-pick" onclick="openProjectFromChat(0)">01 Radar</button><button type="button" class="chat-slot-pick" onclick="openProjectFromChat(1)">02 Finance</button><button type="button" class="chat-slot-pick" onclick="openProjectFromChat(2)">03 ROAS</button><button type="button" class="chat-slot-pick" onclick="openProjectFromChat(3)">04 Operations</button></div>`);
+  }
+  if (has(['منين', 'من فين', 'بلده', 'جنسيه', 'مصري', 'مصر', 'عايش', 'ساكن', 'مقيم', 'عنوان', 'القاهره', 'عين شمس', 'where is he from', 'from where', 'nationality', 'egypt', 'cairo', 'location', 'live', 'based', 'background'])) {
     out.push(lang === 'ar'
       ? `<strong>الموقع والجنسية:</strong> محمود <strong>${CV_PROFILE.nationalityAr}</strong>، مقيم في <strong>${CV_PROFILE.locationAr}</strong> وتخرّج من جامعة طنطا.`
-      : `<strong>Location & Origin:</strong> Mahmoud is <strong>${CV_PROFILE.nationalityEn}</strong>, based in <strong>${CV_PROFILE.locationEn}</strong> (Tanta University graduate).`);
+      : `<strong>Location &amp; Origin:</strong> Mahmoud is <strong>${CV_PROFILE.nationalityEn}</strong>, based in <strong>${CV_PROFILE.locationEn}</strong> (Tanta University graduate).`);
   }
   if (has(['age', 'old', 'born', 'birth', 'عمر', 'سن', 'مولود', 'مواليد'])) {
     out.push(lang === 'ar'
@@ -1776,41 +1638,50 @@ function getAiReply(raw) {
       : `<strong>Age:</strong> Born <strong>May 21, ${CV_PROFILE.birthYear}</strong> (currently <strong>${calcAge()} years old</strong>).`);
   }
   if (has(['plansee', 'بلان سي'])) {
+    chatState.lastTopic = 'plansee';
     out.push(lang === 'ar'
       ? `<strong>PLANSEE:</strong> يعمل حالياً كـ <strong>Lead Data Analyst</strong> (من 01/2026) بعد ترقيته من <strong>Senior Data Analyst</strong> (03/2025 – 12/2025)؛ أسّس قسم التحليل ويقود فريق المحللين ولوحات الإدارة العليا.`
-      : `<strong>PLANSEE:</strong> Currently <strong>Lead Data Analyst</strong> (01/2026 – Present), promoted from <strong>Senior Data Analyst</strong> (03/2025 – 12/2025); built the analytics function and leads BI & KPI systems.`);
+      : `<strong>PLANSEE:</strong> Currently <strong>Lead Data Analyst</strong> (01/2026 – Present), promoted from <strong>Senior Data Analyst</strong> (03/2025 – 12/2025); built the analytics function and leads BI &amp; KPI systems.`);
   }
   if (has(['emprator', 'elemprator', 'الامبراطور'])) {
     out.push(lang === 'ar'
       ? `<strong>ELEMPRATOR (12/2023 – 01/2025):</strong> Data Analyst في إدارة المبيعات؛ تحليل المبيعات والتنبؤ بالطلب.`
-      : `<strong>ELEMPRATOR (12/2023 – 01/2025):</strong> Data Analyst in Sales Management — sales analytics & demand forecasting.`);
+      : `<strong>ELEMPRATOR (12/2023 – 01/2025):</strong> Data Analyst in Sales Management — sales analytics &amp; demand forecasting.`);
   }
-  if (has(['data chart', 'instructor', 'داتا شارت', 'محاضر'])) {
+  if (has(['data chart', 'instructor', 'teaching', 'داتا شارت', 'محاضر', 'تدريس'])) {
     out.push(lang === 'ar'
       ? `<strong>Data Chart (02/2024 – الآن):</strong> محاضر تحليل بيانات (SQL, Excel, Power BI, Statistics).`
-      : `<strong>Data Chart (02/2024 – Present):</strong> Data Analyst Instructor teaching SQL, Excel, Power BI & Statistics.`);
+      : `<strong>Data Chart (02/2024 – Present):</strong> Data Analyst Instructor teaching SQL, Excel, Power BI &amp; Statistics.`);
   }
-  if (has(['experience', 'years', 'freelance', 'work', 'job', 'خبره', 'خبرات', 'سنين', 'فريلانس', 'شغل']) && !has(['plansee', 'emprator', 'data chart'])) {
+  if (has(['experience', 'years', 'freelance', 'career', 'history', 'خبره', 'خبرات', 'سنين', 'فريلانس', 'مسيره']) && !has(['plansee', 'emprator', 'data chart'])) {
+    chatState.lastTopic = 'experience';
     out.push(lang === 'ar'
-      ? `<strong>الخبرات:</strong> أكثر من <strong>${CV_PROFILE.freelanceYears} سنوات فريلانس واستشارات</strong>، بجانب قيادته للتحليل في <strong>PLANSEE</strong> (Lead Data Analyst)، وتدريسه في <strong>Data Chart</strong>، وعمله في <strong>ELEMPRATOR</strong>.`
-      : `<strong>Experience:</strong> <strong>${CV_PROFILE.freelanceYears}+ years</strong> of Freelance & BI Consulting alongside leading analytics at <strong>PLANSEE</strong>, instructing at <strong>Data Chart</strong>, and sales analytics at <strong>ELEMPRATOR</strong>.`);
+      ? `<strong>الخبرات:</strong> أكثر من <strong>${CV_PROFILE.freelanceYears} سنوات فريلانس واستشارات</strong> مع +25 شركة و+150 مشروع، بجانب قيادته للتحليل في <strong>PLANSEE</strong> (Lead Data Analyst)، وتدريسه في <strong>Data Chart</strong>، وعمله في <strong>ELEMPRATOR</strong>.<div class="chat-slot-picks"><button type="button" class="chat-slot-pick" onclick="jumpToSectionFromChat('#tl')">🧭 عرض المسيرة المهنية ↓</button></div>`
+      : `<strong>Experience:</strong> <strong>${CV_PROFILE.freelanceYears}+ years</strong> across 25+ companies &amp; 150+ projects, leading analytics at <strong>PLANSEE</strong>, instructing at <strong>Data Chart</strong>, and sales analytics at <strong>ELEMPRATOR</strong>.<div class="chat-slot-picks"><button type="button" class="chat-slot-pick" onclick="jumpToSectionFromChat('#tl')">🧭 View Timeline ↓</button></div>`);
   }
   if (has(['education', 'university', 'tanta', 'degree', 'تعليم', 'جامعه', 'طنطا', 'احصاء'])) {
     out.push(lang === 'ar' ? `<strong>التعليم:</strong> ${CV_PROFILE.educationAr}.` : `<strong>Education:</strong> ${CV_PROFILE.educationEn}.`);
   }
-  if (has(['cert', 'course', 'cisco', 'stanford', 'ibm', 'itida', 'amcham', 'شهاده', 'شهادات', 'كورس', 'كورسات'])) {
-    out.push((lang === 'ar' ? '<strong>الشهادات:</strong><br>' : '<strong>Certifications:</strong><br>') + CV_PROFILE.certifications.map(c => `• ${c.name} (${c.date})`).join('<br>'));
+  if (has(['cert', 'course', 'cisco', 'stanford', 'ibm', 'itida', 'amcham', 'شهاده', 'شهادات', 'كورس', 'كورسات', 'اعتماد'])) {
+    chatState.lastTopic = 'certs';
+    out.push((lang === 'ar' ? '<strong>الشهادات المعتمدة:</strong><br>' : '<strong>Accredited Certifications:</strong><br>') + CV_PROFILE.certifications.map(c => `• ${c.name} (${c.date})`).join('<br>') + `<div class="chat-slot-picks"><button type="button" class="chat-slot-pick" onclick="jumpToSectionFromChat('#certs')">🏅 قسم الشهادات ↓</button></div>`);
   }
-  if (has(['skill', 'tool', 'power bi', 'dax', 'sql', 'python', 'excel', 'مهاره', 'مهارات', 'ادوات', 'باور', 'بايثون'])) {
-    out.push((lang === 'ar' ? '<strong>المهارات:</strong> ' : '<strong>Skills:</strong> ') + CV_PROFILE.skills.join(' · '));
+  if (has(['skill', 'tool', 'tech', 'stack', 'power bi', 'powerbi', 'powrbi', 'pbi', 'dax', 'sql', 'python', 'excel', 'مهاره', 'مهارات', 'ادوات', 'باور', 'بايثون', 'اكسل', 'اكسيل'])) {
+    chatState.lastTopic = 'skills';
+    out.push((lang === 'ar' ? '<strong>المهارات الأساسية:</strong> ' : '<strong>Core Stack &amp; Skills:</strong> ') + CV_PROFILE.skills.join(' · ') + `<div class="chat-slot-picks"><button type="button" class="chat-slot-pick" onclick="openLabFromChat('dax')">⚡ DAX &amp; SQL Lab</button></div>`);
   }
-  if (has(['cv', 'resume', 'pdf', 'download', 'سي في', 'تحميل'])) {
+  if (has(['cv', 'resume', 'pdf', 'download', 'سي في', 'سيره ذاتيه', 'تحميل'])) {
     out.push(lang === 'ar'
       ? `<a href='Mahmoud Basha.pdf' download='Mahmoud Basha - CV.pdf'><strong>تحميل CV محمود باشا (PDF) ↓</strong></a>`
       : `<a href='Mahmoud Basha.pdf' download='Mahmoud Basha - CV.pdf'><strong>Download Mahmoud Basha CV (PDF) ↓</strong></a>`);
   }
-  if (has(['contact', 'email', 'phone', 'whatsapp', 'linkedin', 'تواصل', 'ايميل', 'رقم', 'واتساب'])) {
-    out.push(`• Email: <a href='mailto:${CV_PROFILE.email}'>${CV_PROFILE.email}</a><br>• WhatsApp: <a href='${CV_PROFILE.whatsapp}' target='_blank'>${CV_PROFILE.phone}</a>`);
+  if (has(['contact', 'email', 'phone', 'whatsapp', 'linkedin', 'github', 'تواصل', 'ايميل', 'رقم', 'واتساب', 'لينكد'])) {
+    out.push(
+      `• Email: <a href='mailto:${CV_PROFILE.email}'>${CV_PROFILE.email}</a><br>` +
+      `• WhatsApp: <a href='${CV_PROFILE.whatsapp}' target='_blank' rel='noopener'>${CV_PROFILE.phone}</a><br>` +
+      `• LinkedIn: <a href='${CV_PROFILE.linkedin}' target='_blank' rel='noopener'>linkedin.com/in/mahmoud-basha36</a><br>` +
+      `• GitHub: <a href='${CV_PROFILE.github}' target='_blank' rel='noopener'>github.com/Mbasha36</a>`
+    );
   }
 
   return out.length ? out.join('<br><br>') : CHAT_UI[lang].offTopic;
@@ -1835,34 +1706,53 @@ function renderChatUI(reset = false) {
     b.addEventListener('click', () => handleAsk(c.q));
     chatChips.appendChild(b);
   });
-  if (reset) { chatMessages.innerHTML = ''; appendChat(d.intro, 'bot'); }
+  if (reset) {
+    chatState.mode = 'normal';
+    chatState.lastTopic = null;
+    chatMessages.innerHTML = '';
+    appendChat(d.intro, 'bot');
+  }
 }
 
 function handleAsk(t) {
   const tr = t.trim();
   if (!tr) return;
-  appendChat(tr.replace(/</g, '&lt;'), 'user');
-  setTimeout(() => appendChat(getAiReply(tr), 'bot'), 200);
+  appendChat(escapeHtml(tr), 'user');
+  setTimeout(() => appendChat(getAiReply(tr), 'bot'), 180);
 }
 
-if ($('#chatForm')) $('#chatForm').addEventListener('submit', e => { e.preventDefault(); handleAsk($('#chatInput').value); $('#chatInput').value = ''; });
-if ($('#chatLangBtn')) $('#chatLangBtn').addEventListener('click', () => {
-  if ('speechSynthesis' in window) speechSynthesis.cancel();
-  chatLang = chatLang === 'en' ? 'ar' : 'en';
-  renderChatUI(true);
-});
+if ($('#chatForm')) {
+  $('#chatForm').addEventListener('submit', e => {
+    e.preventDefault();
+    handleAsk($('#chatInput').value);
+    $('#chatInput').value = '';
+  });
+}
+if ($('#chatLangBtn')) {
+  $('#chatLangBtn').addEventListener('click', () => {
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    if ($('#chatVoiceBtn')) $('#chatVoiceBtn').classList.remove('speaking');
+    chatLang = chatLang === 'en' ? 'ar' : 'en';
+    renderChatUI(true);
+  });
+}
 if ($('#guideBubbleClose')) $('#guideBubbleClose').addEventListener('click', () => $('#guideBubbleWrap').classList.add('hidden'));
-if ($('#chatCloseBtn')) $('#chatCloseBtn').addEventListener('click', () => {
-  if ('speechSynthesis' in window) speechSynthesis.cancel();
-  chatPanel.classList.remove('open');
-});
-if ($('#guideOrbBtn')) $('#guideOrbBtn').addEventListener('click', () => {
-  if (!chatInitialized) { renderChatUI(true); chatInitialized = true; }
-  const open = chatPanel.classList.toggle('open');
-  if (open && $('#guideBubbleWrap')) $('#guideBubbleWrap').classList.add('hidden');
-});
+if ($('#chatCloseBtn')) {
+  $('#chatCloseBtn').addEventListener('click', () => {
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    if ($('#chatVoiceBtn')) $('#chatVoiceBtn').classList.remove('speaking');
+    chatPanel.classList.remove('open');
+  });
+}
+if ($('#guideOrbBtn')) {
+  $('#guideOrbBtn').addEventListener('click', () => {
+    if (!chatInitialized) { renderChatUI(true); chatInitialized = true; }
+    const open = chatPanel.classList.toggle('open');
+    if (open && $('#guideBubbleWrap')) $('#guideBubbleWrap').classList.add('hidden');
+  });
+}
 if ($('#chatAboutBtn')) $('#chatAboutBtn').addEventListener('click', () => { chatPanel.classList.remove('open'); openModal('#aboutModal'); });
-if ($('#chatBookBtn')) $('#chatBookBtn').addEventListener('click', () => openBookingModal());
+if ($('#chatBookBtn')) $('#chatBookBtn').addEventListener('click', openBookingModal);
 
 if ($('#chatVoiceBtn')) {
   $('#chatVoiceBtn').addEventListener('click', () => {
@@ -1874,19 +1764,33 @@ if ($('#chatVoiceBtn')) {
     }
     const u = new SpeechSynthesisUtterance(CHAT_UI[chatLang].voice);
     u.lang = chatLang === 'ar' ? 'ar-EG' : 'en-GB';
-    u.pitch = 0.88;
+    u.pitch = 0.9;
     u.rate = 0.96;
+    const done = () => $('#chatVoiceBtn').classList.remove('speaking');
     u.onstart = () => $('#chatVoiceBtn').classList.add('speaking');
-    u.onend = () => $('#chatVoiceBtn').classList.remove('speaking');
+    u.onend = done;
+    u.onerror = done;
     speechSynthesis.speak(u);
   });
 }
 
+/* ===== 9. KEYBOARD NAVIGATION, SAVED LANGUAGE RESTORE & ESCAPE HANDLER ===== */
+try {
+  const savedLang = localStorage.getItem('mb_lang');
+  if (savedLang === 'ar') applySiteLanguage('ar', false);
+} catch (e) {}
+
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
-    ['#labModal', '#aboutModal', '#bookingModal', '#keyPromptModal', '#managerModal', '#fsModal'].forEach(closeModal);
+    closeMenuDropdown();
+    ['#labModal', '#aboutModal', '#fsModal'].forEach(closeModal);
+    if (chatPanel) chatPanel.classList.remove('open');
     startCfAuto();
   }
+  const anyModalOpen = $$('.modal-bg.open').length > 0;
+  const inInput = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
+  if (!anyModalOpen && !inInput) {
+    if (e.key === 'ArrowRight') goCf(cfIdx + 1);
+    else if (e.key === 'ArrowLeft') goCf(cfIdx - 1);
+  }
 });
-
-// Create final clean ZIP package for GitHub

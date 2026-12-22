@@ -1,18 +1,42 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mahmoud Basha | Lead Data Analyst & BI Consultant</title>
-<meta name="description" content="Mahmoud Basha — Lead Data Analyst & BI Consultant. Power BI, DAX, SQL, Excel & Python for teams that need clear answers from their data.">
-<meta property="og:title" content="Mahmoud Basha | Lead Data Analyst">
+<title>Mahmoud Basha | Lead Data Analyst &amp; BI Consultant</title>
+<meta name="description" content="Mahmoud Basha — Lead Data Analyst &amp; BI Consultant. Executive Power BI systems, DAX semantic models, SQL pipelines, predictive forecasting, and 1-on-1 BI consulting.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Mahmoud Basha | Lead Data Analyst &amp; BI Consultant">
 <meta property="og:description" content="Executive Power BI dashboards, semantic models, KPI frameworks, 1-on-1 consulting, and automated reporting systems.">
+<meta property="og:image" content="https://mbasha36.github.io/My-portfolio.gethub.io/images/og-preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://mbasha36.github.io/My-portfolio.gethub.io/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Mahmoud Basha | Lead Data Analyst &amp; BI Consultant">
+<meta name="twitter:description" content="Executive Power BI systems, semantic models, KPI frameworks, and automated reporting pipelines.">
+<meta name="twitter:image" content="https://mbasha36.github.io/My-portfolio.gethub.io/images/og-preview.jpg">
 <meta name="theme-color" content="#04070D">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%2304070D'/%3E%3Cpath d='M24 74V50M42 74V32M60 74V42M78 74V22' stroke='%23D9AE4F' stroke-width='10' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=29">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Cairo:wght@500;700;800&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=33">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Mahmoud Fathi Ismael Basha",
+  "alternateName": "Mahmoud Basha",
+  "jobTitle": "Lead Data Analyst & BI Consultant",
+  "address": { "@type": "PostalAddress", "addressLocality": "Cairo", "addressCountry": "EG" },
+  "alumniOf": "Faculty of Science, Tanta University",
+  "sameAs": [
+    "https://www.linkedin.com/in/mahmoud-basha36",
+    "https://github.com/Mbasha36"
+  ]
+}
+</script>
 <script type="text/javascript">
   (function (C, A, L) { let p = function (a, ar) { a.q.push(ar); }; let d = C.document; C.Cal = C.Cal || function () { let cal = C.Cal; let ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; } if (ar[0] === L) { const api = function () { p(api, arguments); }; const namespace = ar[1]; api.q = api.q || []; if (typeof namespace === "string") { cal.ns[namespace] = cal.ns[namespace] || api; p(cal.ns[namespace], ar); p(cal, ["initNamespace", namespace]); } else p(cal, ar); return; } p(cal, ar); }; })(window, "https://app.cal.com/embed/embed.js", "init");
   Cal("init", { origin: "https://cal.com" });
@@ -32,7 +56,7 @@
 <div id="bar"></div>
 <div id="glow"></div>
 
-<!-- ===== INTRO ANIMATION (AUTO-DISMISSES IN 1.5s) ===== -->
+<!-- ===== INTRO ANIMATION (SNAPPY AUTO-DISMISS + SKIP ONCE PER SESSION) ===== -->
 <div id="intro-screen">
   <div class="intro-ring-wrap">
     <div class="intro-ring"></div>
@@ -60,41 +84,40 @@
     </div>
   </div>
   <h2 class="intro-title">Mahmoud <span style="background:linear-gradient(90deg,var(--gl),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;">Basha</span></h2>
-  <p class="intro-sub">INITIALIZING LIQUID GLASS ANALYTICS...</p>
+  <p class="intro-sub">EXECUTIVE BI &amp; ANALYTICS</p>
   <div class="intro-bar"><div class="intro-bar-fill"></div></div>
   <button type="button" class="intro-skip" id="skipIntroBtn">Enter →</button>
 </div>
 
-<!-- ===== FLOATING TOP HEADER (CIRCULAR LAB MENU + ABOUT & LANG PILLS) ===== -->
+<!-- ===== FLOATING TOP HEADER (CIRCULAR LAB MENU + LANG & ABOUT PILLS) ===== -->
 <header class="top-hud">
   <div class="menu-wrap">
-    <button type="button" class="circle-menu-btn" id="circleMenuBtn" aria-label="Open Navigation & Data Lab">
+    <button type="button" class="circle-menu-btn" id="circleMenuBtn" aria-label="Open Navigation &amp; Data Lab" aria-expanded="false" aria-controls="circleDropdown">
       <span></span><span></span><span></span>
     </button>
-    <div class="glass circle-dropdown" id="circleDropdown">
+    <nav class="glass circle-dropdown" id="circleDropdown" aria-label="Section Navigation">
       <button type="button" class="cd-item lab-trigger" id="openLabModalBtn" data-i18n="nav_lab">⚡ Interactive Data Lab</button>
       <a href="#hero" class="cd-item" data-i18n="nav_top">01 · Top</a>
       <a href="#value-prop" class="cd-item" data-i18n="nav_approach">02 · Approach</a>
       <a href="#proj" class="cd-item" data-i18n="nav_projects">03 · Projects (10)</a>
       <a href="#stats" class="cd-item" data-i18n="nav_impact">04 · Impact</a>
       <a href="#tl" class="cd-item" data-i18n="nav_exp">05 · Experience</a>
-      <a href="#contact" class="cd-item" data-i18n="nav_contact">06 · Contact</a>
-    </div>
+      <a href="#certs" class="cd-item" data-i18n="nav_certs">06 · Certifications</a>
+      <a href="#contact" class="cd-item" data-i18n="nav_contact">07 · Contact</a>
+    </nav>
   </div>
 
   <div class="hud-right-group">
-    <button type="button" class="stealth-key-btn" id="openKeyPromptBtn" aria-label="Owner Schedule Settings" title="">
-      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
-    </button>
-    <button type="button" class="top-about-pill" id="siteLangBtn" title="Switch Website Language">عربي</button>
+    <button type="button" class="top-about-pill" id="siteLangBtn" title="Switch Website Language" aria-label="Switch Website Language">عربي</button>
     <button type="button" class="top-about-pill" id="openAboutBtn" data-i18n="nav_about">ABOUT</button>
   </div>
 </header>
 
+<main>
 <!-- ===== 1. SPLIT-SCROLL HERO WITH CURVED SEMI-CIRCLE PORTRAIT ===== -->
 <section id="hero" class="pin">
   <div class="stick" id="heroStick">
-    <div id="bars"></div>
+    <div id="bars" aria-hidden="true"></div>
 
     <div class="hero-copy" id="heroCopy">
       <span class="tag" id="heroTag" data-i18n="hero_tag">Lead Data Analyst · Cairo</span>
@@ -105,9 +128,14 @@
         <span class="dot-sep">·</span>
         <span data-i18n="hero_m2">Power BI · DAX · SQL · Python</span>
       </div>
+      <div class="hero-actions" id="heroActions">
+        <button type="button" class="btn-gold-main" id="heroBookBtn" data-i18n="hero_cta_book">Reserve a 30-min call →</button>
+        <a href="#proj" class="btn-outline-gold" id="heroProjBtn" data-i18n="hero_cta_proj">Explore Systems ↓</a>
+        <a href="Mahmoud Basha.pdf" download="Mahmoud Basha - CV.pdf" class="btn-ghost-hero" id="heroCvBtn" data-i18n="hero_cta_cv">CV (PDF) ↓</a>
+      </div>
     </div>
 
-    <!-- Right-Edge Curved Semi-Circle Portrait -->
+    <!-- Curved Semi-Circle Portrait (Right in LTR, Left in RTL) -->
     <div class="portrait-arc" id="portraitArc">
       <img class="mb-photo" src="images/Mahmoud Basha.jpg" alt="Mahmoud Basha — Lead Data Analyst">
       <div class="arc-fallback" id="arcFallback">
@@ -115,8 +143,8 @@
         <span class="arc-fb-role">LEAD DATA ANALYST</span>
       </div>
       <div class="arc-caption">
-        <strong>Mahmoud Basha</strong>
-        <span>Lead Data Analyst</span>
+        <strong data-i18n="arc_name">Mahmoud Basha</strong>
+        <span data-i18n="arc_role">Lead Data Analyst</span>
       </div>
     </div>
 
@@ -125,7 +153,7 @@
 </section>
 
 <!-- ===== SINGLE-LINE BORDERLESS SKILLS MARQUEE ===== -->
-<div id="skills-marquee" aria-label="Core Analytics & Business Domains">
+<div id="skills-marquee" aria-label="Core Analytics &amp; Business Domains">
   <div class="sm-track">
     <div class="sm-group">
       <span>DAX Engine</span><i>·</i>
@@ -184,7 +212,7 @@
   </div>
 </section>
 
-<!-- ===== 2. PROJECTS 3D COVER-FLOW CAROUSEL (ALL 10 ORIGINAL DASHBOARDS) ===== -->
+<!-- ===== 2. PROJECTS 3D COVER-FLOW CAROUSEL (FILTERABLE ENTERPRISE + EXPLORATORY) ===== -->
 <section id="proj">
   <div class="proj-head rv">
     <div>
@@ -197,6 +225,12 @@
     </div>
   </div>
 
+  <div class="proj-filters rv" role="tablist" aria-label="Filter projects by category">
+    <button type="button" class="pf-pill active" data-filter="all" role="tab" aria-selected="true" data-i18n="pf_all">All Systems (10)</button>
+    <button type="button" class="pf-pill" data-filter="enterprise" role="tab" aria-selected="false" data-i18n="pf_ent">Enterprise BI (4)</button>
+    <button type="button" class="pf-pill" data-filter="exploratory" role="tab" aria-selected="false" data-i18n="pf_exp">Retail &amp; Exploratory (6)</button>
+  </div>
+
   <div class="cf-stage rv" id="cfStage"></div>
 
   <div class="glass cf-caption rv" id="cfCaption">
@@ -204,6 +238,7 @@
       <div class="cf-meta">
         <span class="cf-badge" id="cfIndex">01 / 10</span>
         <span class="cf-badge teal" id="cfTool">Power BI · DAX</span>
+        <span class="cf-badge cat" id="cfCat">Enterprise BI</span>
       </div>
       <h3 id="cfTitle">Executive Radar — Contracts &amp; Clients 2026</h3>
       <p id="cfDesc">CEO radar monitoring 362 total projects, 464.29M total contract value, 27.62M AR receivables, and account manager risk scoring.</p>
@@ -214,45 +249,98 @@
   <div class="cf-dots" id="cfDots"></div>
 </section>
 
-<!-- ===== 3. STATS ===== -->
-<div id="stats">
+<!-- ===== 3. STATS & INDUSTRIES SERVED ===== -->
+<section id="stats" aria-label="Career Impact Numbers">
   <div><div class="n" data-to="150" data-suf="+">0</div><span data-i18n="stat_1">Projects &amp; Dashboards</span></div>
   <div><div class="n static-all" data-i18n="stat_2_val">All</div><span data-i18n="stat_2">Industries · Partnered with 25+ companies across diverse fields</span></div>
   <div><div class="n" data-to="8" data-suf="+">0</div><span data-i18n="stat_3">Years in BI &amp; Freelance</span></div>
-</div>
+</section>
+
+<section id="industries" class="rv" aria-label="Industries Served">
+  <span class="tag" data-i18n="ind_tag">Industries &amp; Domains · 25+ Companies</span>
+  <div class="ind-grid">
+    <span class="ind-chip"><i></i><span data-i18n="ind_1">Architecture &amp; Engineering</span></span>
+    <span class="ind-chip"><i></i><span data-i18n="ind_2">Finance &amp; Receivables</span></span>
+    <span class="ind-chip"><i></i><span data-i18n="ind_3">E-Commerce &amp; Retail</span></span>
+    <span class="ind-chip"><i></i><span data-i18n="ind_4">Performance Marketing</span></span>
+    <span class="ind-chip"><i></i><span data-i18n="ind_5">Sales &amp; Commercial Ops</span></span>
+    <span class="ind-chip"><i></i><span data-i18n="ind_6">Supply Chain &amp; Inventory</span></span>
+  </div>
+</section>
 
 <!-- ===== 4. EXPERIENCE TIMELINE ===== -->
 <section id="tl">
   <h2 class="rv" data-i18n="tl_title">From learning the tools to leading with them.</h2>
   <div id="rail"><div id="fill"></div></div>
   <div class="st">
-    <h3>Lead Data Analyst</h3>
-    <p>PLANSEE Design Studio · 01/2026 → Present</p>
+    <h3 data-i18n="tl_r1_t">Lead Data Analyst</h3>
+    <p data-i18n="tl_r1_m">PLANSEE Design Studio · 01/2026 → Present</p>
     <p class="role-desc" data-i18n="role_1">Built and led the Data Analytics function, mentoring analysts and defining reporting standards. Designed KPI frameworks and executive dashboards aligned with business strategy.</p>
   </div>
   <div class="st">
-    <h3>Senior Data Analyst</h3>
-    <p>PLANSEE Design Studio · 03/2025 – 12/2025</p>
+    <h3 data-i18n="tl_r2_t">Senior Data Analyst</h3>
+    <p data-i18n="tl_r2_m">PLANSEE Design Studio · 03/2025 – 12/2025</p>
     <p class="role-desc" data-i18n="role_2">Developed automated Power BI operational dashboards, reporting databases, and cross-departmental KPI tracking systems, delivering root-cause analyses and actionable insights.</p>
   </div>
   <div class="st">
-    <h3>Data Analyst Instructor</h3>
-    <p>Data Chart · 02/2024 → Present</p>
+    <h3 data-i18n="tl_r3_t">Data Analyst Instructor</h3>
+    <p data-i18n="tl_r3_m">Data Chart · 02/2024 → Present</p>
     <p class="role-desc" data-i18n="role_3">Delivered practical training in SQL, Excel, Power BI, Statistics, and Data Analysis while mentoring students through real-world analytics projects and business case studies.</p>
   </div>
   <div class="st">
-    <h3>Data Analyst — Sales Management</h3>
-    <p>ELEMPRATOR · 12/2023 – 01/2025</p>
+    <h3 data-i18n="tl_r4_t">Data Analyst — Sales Management</h3>
+    <p data-i18n="tl_r4_m">ELEMPRATOR · 12/2023 – 01/2025</p>
     <p class="role-desc" data-i18n="role_4">Analyzed sales performance and customer trends to support business growth, building sales dashboards, demand forecasts, and management reports to uncover revenue opportunities.</p>
   </div>
   <div class="st">
-    <h3>Freelance Data Analyst &amp; BI Consultant</h3>
-    <p>8+ Years · Global Platforms &amp; Consulting</p>
+    <h3 data-i18n="tl_r5_t">Freelance Data Analyst &amp; BI Consultant</h3>
+    <p data-i18n="tl_r5_m">8+ Years · Global Platforms &amp; Consulting</p>
     <p class="role-desc" data-i18n="role_5">Delivered end-to-end BI dashboards, financial models, and automated reporting pipelines across international platforms and strategic consulting engagements.</p>
   </div>
 </section>
 
-<!-- ===== 5. CONTACT & RESERVE 30-MIN CALL ===== -->
+<!-- ===== 5. CERTIFICATIONS & CREDENTIALS ===== -->
+<section id="certs" aria-label="Certifications and Credentials">
+  <div class="certs-head rv">
+    <span class="tag" data-i18n="cert_tag">Credentials &amp; Training</span>
+    <h2 data-i18n="cert_title">Backed by accredited foundations.</h2>
+    <p data-i18n="cert_sub">Continuous technical grounding across machine learning, statistics, data analytics, and commercial quality standards.</p>
+  </div>
+  <div class="certs-grid">
+    <article class="glass cert-card rv">
+      <div class="cert-top"><span class="cf-badge teal">CISCO</span><span class="cert-date">03 / 2025</span></div>
+      <h3 data-i18n="cert_1_t">Data Analysis</h3>
+      <p data-i18n="cert_1_d">Enterprise analytics workflows, data preparation, and business insight delivery.</p>
+    </article>
+    <article class="glass cert-card rv">
+      <div class="cert-top"><span class="cf-badge">Stanford Online</span><span class="cert-date">06 / 2024</span></div>
+      <h3 data-i18n="cert_2_t">Machine Learning</h3>
+      <p data-i18n="cert_2_d">Supervised &amp; unsupervised learning, predictive modeling, and statistical optimization.</p>
+    </article>
+    <article class="glass cert-card rv">
+      <div class="cert-top"><span class="cf-badge teal">IBM</span><span class="cert-date">05 / 2024</span></div>
+      <h3 data-i18n="cert_3_t">Data Analysis</h3>
+      <p data-i18n="cert_3_d">End-to-end exploratory analysis, Python &amp; SQL pipelines, and executive visual storytelling.</p>
+    </article>
+    <article class="glass cert-card rv">
+      <div class="cert-top"><span class="cf-badge cat" data-i18n="cert_4_org">Ministry of Youth &amp; Sports</span><span class="cert-date">09 / 2022</span></div>
+      <h3 data-i18n="cert_4_t">AI &amp; Machine Learning</h3>
+      <p data-i18n="cert_4_d">Applied artificial intelligence foundations and practical predictive model building.</p>
+    </article>
+    <article class="glass cert-card rv">
+      <div class="cert-top"><span class="cf-badge">ITIDA</span><span class="cert-date">08 / 2022</span></div>
+      <h3 data-i18n="cert_5_t">Statistics &amp; Spreadsheet</h3>
+      <p data-i18n="cert_5_d">Statistical inference, business modeling, and advanced spreadsheet automation.</p>
+    </article>
+    <article class="glass cert-card rv">
+      <div class="cert-top"><span class="cf-badge cat">AmCham Egypt</span><span class="cert-date">09 / 2021</span></div>
+      <h3 data-i18n="cert_6_t">Marketing &amp; Quality Control</h3>
+      <p data-i18n="cert_6_d">Commercial marketing strategy, KPI quality governance, and performance tracking.</p>
+    </article>
+  </div>
+</section>
+
+<!-- ===== 6. CONTACT & RESERVE 30-MIN CALL ===== -->
 <section id="contact">
   <div class="contact-wrap">
     <div class="contact-top rv">
@@ -261,54 +349,50 @@
       <p data-i18n="ct_sub">Book a focused 30-minute 1-on-1 consulting call or send your project challenge directly below.</p>
     </div>
 
-    <!-- Reserve 30-Min Call Card -->
+    <!-- Reserve 30-Min Call Card (Cal.com Live Sync) -->
     <div class="glass reserve-banner rv">
       <div class="rb-text">
         <span class="cf-badge" style="margin-bottom:8px;display:inline-block;" data-i18n="rb_badge">1-on-1 Advisory · 30 Min</span>
         <h3 data-i18n="rb_title">Reserve a 30-minute consulting call</h3>
-        <p data-i18n="rb_desc">Pick an open date and 30-minute time slot on my interactive calendar.</p>
+        <p data-i18n="rb_desc">Pick an open date and 30-minute time slot synced live with Google Calendar &amp; Meet.</p>
       </div>
       <button type="button" class="btn-gold-main" id="openBookingBtn" data-i18n="rb_btn">Reserve a 30-min call →</button>
     </div>
 
-    <!-- Restored Contact Email Form -->
-    <form class="glass contact-card rv" id="contactForm" method="POST" action="javascript:void(0);">
-      <input type="hidden" name="_captcha" value="false">
-      <input type="hidden" name="_subject" value="New service request from Mahmoud Basha Portfolio">
-      <input type="hidden" name="_template" value="table">
-
+    <!-- Contact Email Form (Google Apps Script -> Sheets + Gmail) -->
+    <form class="glass contact-card rv" id="contactForm">
       <div class="form-row-2">
         <div class="field">
           <label for="svcSelect" data-i18n="f_service">What do you need?</label>
           <select id="svcSelect" name="service" required>
-            <option value="Power BI Models &amp; Reports">Power BI Models &amp; Reports</option>
-            <option value="KPI Frameworks &amp; Tracking">KPI Frameworks &amp; Tracking</option>
-            <option value="Sales Analysis &amp; Forecasting">Sales Analysis &amp; Forecasting</option>
-            <option value="Automation &amp; Internal Tools">Automation &amp; Internal Tools</option>
-            <option value="1-on-1 Data &amp; BI Consulting">1-on-1 Data &amp; BI Consulting</option>
+            <option value="Power BI Models &amp; Reports" data-i18n="opt_pbi">Power BI Models &amp; Reports</option>
+            <option value="KPI Frameworks &amp; Tracking" data-i18n="opt_kpi">KPI Frameworks &amp; Tracking</option>
+            <option value="Sales Analysis &amp; Forecasting" data-i18n="opt_sales">Sales Analysis &amp; Forecasting</option>
+            <option value="Automation &amp; Internal Tools" data-i18n="opt_auto">Automation &amp; Internal Tools</option>
+            <option value="1-on-1 Data &amp; BI Consulting" data-i18n="opt_cons">1-on-1 Data &amp; BI Consulting</option>
           </select>
         </div>
         <div class="field">
           <label for="inpName" data-i18n="f_name">Your Name / Company</label>
-          <input id="inpName" name="name" type="text" placeholder="e.g. Ahmed Hassan" required>
+          <input id="inpName" name="name" type="text" placeholder="e.g. Ahmed Hassan" data-i18n-ph="ph_name" required>
         </div>
       </div>
 
       <div class="field">
         <label for="inpEmail" data-i18n="f_email">Email Address</label>
-        <input id="inpEmail" name="email" type="email" placeholder="name@company.com" required>
+        <input id="inpEmail" name="email" type="email" placeholder="name@company.com" data-i18n-ph="ph_email" required>
       </div>
 
       <div class="field">
         <label for="inpMsg" data-i18n="f_msg">Tell me about your data challenge</label>
-        <textarea id="inpMsg" name="message" rows="3" placeholder="Brief overview of your goals, tools, or timeline..." required></textarea>
+        <textarea id="inpMsg" name="message" rows="3" placeholder="Brief overview of your goals, tools, or timeline..." data-i18n-ph="ph_msg" required></textarea>
       </div>
 
       <button type="submit" class="btn-gold-main" id="submitBtn" style="width:100%;" data-i18n="f_send">Send Request →</button>
-      <div class="form-status" id="formStatus"></div>
+      <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
     </form>
 
-    <!-- Monochrome Faded Social Buttons -->
+    <!-- Monochrome Social Buttons -->
     <div class="social-row rv">
       <a class="social-chip" href="https://www.linkedin.com/in/mahmoud-basha36" target="_blank" rel="noopener" aria-label="LinkedIn">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M19 3A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3H19M18.5 18.5V13.2A3.26 3.26 0 0 0 15.24 9.94C14.39 9.94 13.4 10.46 12.92 11.24V10.13H10.13V18.5H12.92V13.57C12.92 12.8 13.54 12.17 14.31 12.17A1.4 1.4 0 0 1 15.71 13.57V18.5H18.5M6.88 8.56A1.68 1.68 0 0 0 8.56 6.88C8.56 5.95 7.81 5.19 6.88 5.19A1.69 1.69 0 0 0 5.19 6.88C5.19 7.81 5.95 8.56 6.88 8.56M8.27 18.5V10.13H5.5V18.5H8.27Z"/></svg>
@@ -324,51 +408,52 @@
       </a>
     </div>
 
-    <div class="footer-note" id="footerSecret">© 2026 Mahmoud Basha · Lead Data Analyst</div>
+    <footer class="footer-note" data-i18n="footer_note">© 2026 Mahmoud Basha · Lead Data Analyst</footer>
   </div>
 </section>
+</main>
 
 <!-- ===== INTERACTIVE DATA ANALYST LAB MODAL (FROM TOP-LEFT MENU) ===== -->
-<div class="modal-bg" id="labModal">
+<div class="modal-bg" id="labModal" role="dialog" aria-modal="true" aria-label="Interactive Data Analyst Lab">
   <div class="glass modal-box" style="width:min(640px,95vw);">
     <div class="modal-head">
       <div style="display:flex;align-items:center;gap:10px;">
         <span class="ld-dot" style="background:#FB7185"></span>
         <span class="ld-dot" style="background:#EAB308"></span>
         <span class="ld-dot" style="background:#2DD4BF"></span>
-        <span class="tag" style="margin-left:4px;">Interactive Data Analyst Lab</span>
+        <span class="tag" style="margin-inline-start:4px;" data-i18n="lab_title">Interactive Data Analyst Lab</span>
       </div>
-      <button type="button" class="c-arrow" id="closeLabModal" style="width:36px;height:36px;font-size:16px;">✕</button>
+      <button type="button" class="c-arrow" id="closeLabModal" aria-label="Close Data Lab" style="width:36px;height:36px;font-size:16px;">✕</button>
     </div>
 
     <div class="lab-tabs-pill">
-      <button type="button" class="lab-tab active" data-tab="sim">What-If Forecast</button>
-      <button type="button" class="lab-tab" data-tab="dax">DAX Engine</button>
-      <button type="button" class="lab-tab" data-tab="sql">SQL Pipeline</button>
+      <button type="button" class="lab-tab active" data-tab="sim" data-i18n="lab_tab_sim">What-If Forecast</button>
+      <button type="button" class="lab-tab" data-tab="dax" data-i18n="lab_tab_dax">DAX Engine</button>
+      <button type="button" class="lab-tab" data-tab="sql" data-i18n="lab_tab_sql">SQL Pipeline</button>
     </div>
 
     <div class="lab-panel active" id="tab-sim">
       <div class="sim-kpis">
-        <div class="sim-kpi"><small>Proj. Revenue</small><strong id="kpiRev" style="color:#fff;">$894K</strong></div>
-        <div class="sim-kpi"><small>Net Margin</small><strong id="kpiMargin" style="color:var(--teal);">28.0%</strong></div>
-        <div class="sim-kpi"><small>vs. Target</small><strong id="kpiTarget" style="color:var(--gl);">+19.5%</strong></div>
+        <div class="sim-kpi"><small data-i18n="lab_k1">Proj. Revenue</small><strong id="kpiRev" style="color:#fff;">$894K</strong></div>
+        <div class="sim-kpi"><small data-i18n="lab_k2">Net Profit</small><strong id="kpiProfit" style="color:var(--teal);">$250K</strong><span class="sim-sub" id="kpiMarginSub">28.0% margin</span></div>
+        <div class="sim-kpi"><small data-i18n="lab_k3">vs. Target</small><strong id="kpiTarget" style="color:var(--gl);">+19.5%</strong></div>
       </div>
       <div class="slider-card">
-        <div class="slider-head"><span>Growth Acceleration</span><span class="cf-badge" id="lblGrowth">+22%</span></div>
-        <input type="range" class="glow-range" id="rngGrowth" min="-10" max="45" value="22">
+        <div class="slider-head"><span data-i18n="lab_s1">Growth Acceleration</span><span class="cf-badge" id="lblGrowth">+22%</span></div>
+        <input type="range" class="glow-range" id="rngGrowth" min="-10" max="45" value="22" aria-label="Growth Acceleration">
       </div>
       <div class="slider-card">
-        <div class="slider-head"><span>Target Operating Margin</span><span class="cf-badge teal" id="lblMargin">28%</span></div>
-        <input type="range" class="glow-range" id="rngMargin" min="12" max="48" value="28">
+        <div class="slider-head"><span data-i18n="lab_s2">Target Operating Margin</span><span class="cf-badge teal" id="lblMargin">28%</span></div>
+        <input type="range" class="glow-range" id="rngMargin" min="12" max="48" value="28" aria-label="Target Operating Margin">
       </div>
-      <div class="chart-box">
+      <div class="chart-box" dir="ltr">
         <div class="chart-telemetry" id="chartTelemetry">Dec: $94.2K</div>
         <svg id="simChart" viewBox="0 0 520 140" style="width:100%;height:auto;"></svg>
       </div>
     </div>
 
-    <div class="lab-panel" id="tab-dax">
-      <pre class="code-box"><button type="button" class="copy-btn" data-copy="dax">Copy</button><code id="code-dax">-- Weighted Collection &amp; Receivables Risk Score (Power BI DAX)
+    <div class="lab-panel" id="tab-dax" dir="ltr">
+      <pre class="code-box"><button type="button" class="copy-btn" data-copy="dax" data-i18n="lab_copy">Copy</button><code id="code-dax">-- Weighted Collection &amp; Receivables Risk Score (Power BI DAX)
 Collection Rate % =
 VAR TotalContracts = SUM( Fact_Contracts[Total_Contracts_Numeric] )
 VAR TotalPaid      = SUM( Fact_Payments[Total_Payments_Numeric] )
@@ -381,8 +466,8 @@ RETURN
 ROUND( SUM( Fact_Projects[Remaining_Days] ) * CurrentDev, 0 )</code></pre>
     </div>
 
-    <div class="lab-panel" id="tab-sql">
-      <pre class="code-box"><button type="button" class="copy-btn" data-copy="sql">Copy</button><code id="code-sql">-- Top Receivables Exposure by Account Manager (SQL CTE)
+    <div class="lab-panel" id="tab-sql" dir="ltr">
+      <pre class="code-box"><button type="button" class="copy-btn" data-copy="sql" data-i18n="lab_copy">Copy</button><code id="code-sql">-- Top Receivables Exposure by Account Manager (SQL CTE)
 WITH ClientBalances AS (
   SELECT c.customer_code, c.account_manager,
          SUM(ct.contract_value) - SUM(p.paid_amount) AS ar_balance
@@ -399,14 +484,14 @@ GROUP BY 1 ORDER BY total_ar DESC;</code></pre>
 </div>
 
 <!-- ===== ABOUT ME MODAL ===== -->
-<div class="modal-bg" id="aboutModal">
+<div class="modal-bg" id="aboutModal" role="dialog" aria-modal="true" aria-label="About Mahmoud Basha">
   <div class="glass modal-box" style="width:min(760px,95vw);">
     <div class="modal-head">
       <div>
         <span class="tag" data-i18n="ab_tag">About Me</span>
         <h3 style="margin-top:4px;font-size:22px;" data-i18n="ab_title">I connect the numbers to the people who act on them.</h3>
       </div>
-      <button type="button" class="c-arrow" id="closeAboutModal" style="width:36px;height:36px;font-size:16px;">✕</button>
+      <button type="button" class="c-arrow" id="closeAboutModal" aria-label="Close About Modal" style="width:36px;height:36px;font-size:16px;">✕</button>
     </div>
     <p style="color:#CDD8EA;line-height:1.65;margin:0 0 14px;" data-i18n="ab_p1">
       I'm <strong>Mahmoud Fathi Ismael Basha</strong>, based in <strong>Ain Shams, Cairo, Egypt</strong> — a Lead Data Analyst with a BSc in <strong>Statistics</strong> from the <strong>Faculty of Science, Tanta University</strong> (2018–2022), backed by <strong>8+ years</strong> of freelance analytics &amp; consulting experience.
@@ -415,9 +500,9 @@ GROUP BY 1 ORDER BY total_ar DESC;</code></pre>
       I lead analytics at <strong>PLANSEE Design Studio</strong>, building the semantic models, KPI frameworks, and executive dashboards leadership uses to run projects, teams, marketing, and cash.
     </p>
     <div class="ab-pillars">
-      <div class="ab-box"><strong style="color:var(--gl);" data-i18n="vp1_tag">Clarity</strong><p data-i18n="vp1_desc">One audited version of the truth instead of conflicting spreadsheets.</p></div>
-      <div class="ab-box"><strong style="color:var(--teal);" data-i18n="vp2_tag">Speed</strong><p data-i18n="vp2_desc">Automated SQL, Power Query &amp; Apps Script pipelines.</p></div>
-      <div class="ab-box"><strong style="color:var(--blue);" data-i18n="vp3_tag">Direction</strong><p data-i18n="vp3_desc">Findings that end with a clear commercial next step.</p></div>
+      <div class="ab-box"><strong style="color:var(--gl);" data-i18n="vp1_tag">01 · Clarity</strong><p data-i18n="vp1_desc">Replacing conflicting spreadsheets with a single audited semantic model leadership trusts at a glance.</p></div>
+      <div class="ab-box"><strong style="color:var(--teal);" data-i18n="vp2_tag">02 · Speed</strong><p data-i18n="vp2_desc">Automated SQL, Power Query, and Apps Script pipelines that refresh on schedule without manual copy-paste.</p></div>
+      <div class="ab-box"><strong style="color:var(--blue);" data-i18n="vp3_tag">03 · Direction</strong><p data-i18n="vp3_desc">Every dashboard, forecast, and KPI framework ends with a clear commercial next step to grow revenue and margin.</p></div>
     </div>
     <div style="margin-top:18px;display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;">
       <a class="btn-outline-gold" href="Mahmoud Basha.pdf" download="Mahmoud Basha - CV.pdf" data-i18n="ab_cv">Download CV (PDF) ↓</a>
@@ -426,161 +511,18 @@ GROUP BY 1 ORDER BY total_ar DESC;</code></pre>
   </div>
 </div>
 
-<!-- ===== 30-MINUTE CONSULTATION CALENDAR POPUP MODAL (ONE-CLICK CONFIRMATION) ===== -->
-<div class="modal-bg" id="bookingModal">
-  <div class="glass modal-box" style="width:min(880px,96vw);">
-    <div class="modal-head">
-      <div>
-        <span class="tag" data-i18n="bk_tag">1-on-1 Advisory · 30 Minutes</span>
-        <h3 style="margin-top:4px;font-size:22px;" data-i18n="bk_title">Reserve a 30-Minute Consulting Call</h3>
-      </div>
-      <div style="display:flex;align-items:center;gap:8px;">
-
-        <button type="button" class="c-arrow" id="closeBookingModal" style="width:36px;height:36px;font-size:16px;">✕</button>
-      </div>
-    </div>
-
-    <div class="booking-grid">
-      <div class="cal-col">
-        <div class="cal-nav">
-          <button type="button" class="c-arrow" id="calPrev" style="width:34px;height:34px;font-size:16px;">‹</button>
-          <strong id="calMonth" style="font-family:var(--f);font-size:17px;">December 2026</strong>
-          <button type="button" class="c-arrow" id="calNext" style="width:34px;height:34px;font-size:16px;">›</button>
-        </div>
-        <div class="cal-wk"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
-        <div class="cal-days" id="calDays"></div>
-        <div class="cal-legend">
-          <span><i style="background:var(--teal)"></i> <span data-i18n="leg_avail">Available</span></span>
-          <span><i style="background:var(--gold)"></i> <span data-i18n="leg_sel">Selected</span></span>
-          <span><i style="background:#fff3"></i> <span data-i18n="leg_off">Unavailable</span></span>
-        </div>
-      </div>
-
-      <div class="slots-col">
-        <div>
-          <span class="tag" data-i18n="bk_slots_tag">30-Min Slots (Cairo, GMT+2)</span>
-          <h4 id="selDateText" style="margin:4px 0 0;font-family:var(--f);font-size:16px;">Select a date</h4>
-        </div>
-        <div class="slots-grid" id="slotsGrid"></div>
-
-        <form class="bk-form" id="bookingForm">
-          <div class="bk-pill" id="bkSummary" data-i18n="bk_pick_hint">Pick an available date &amp; time slot above.</div>
-          <div class="form-row-2">
-            <div class="field"><label for="bkName" data-i18n="bk_name_lbl">Your Name / Company Name</label><input id="bkName" type="text" placeholder="e.g. Ahmed Hassan or Acme Corp" required></div>
-            <div class="field"><label for="bkEmail" data-i18n="bk_email_lbl">Email Address</label><input id="bkEmail" type="email" placeholder="name@company.com" required></div>
-          </div>
-          <div class="field"><label for="bkTopic" data-i18n="bk_topic_lbl">Topic</label><input id="bkTopic" type="text" placeholder="e.g. Power BI architecture, KPI framework..." required></div>
-
-          <button type="submit" class="btn-gold-main" id="confirmBookingBtn" style="width:100%;" disabled>
-            <span data-i18n="bk_confirm_btn">Confirm Booking ✓</span>
-          </button>
-
-          <div class="bk-confirmed-bar" id="bkConfirmedBar" style="display:none;">
-            <span id="bkConfirmedMsg" style="color:var(--teal);font-size:12.5px;font-weight:600;"></span>
-            <button type="button" class="btn-outline-gold" id="downloadIcsBtn" style="padding:7px 14px;font-size:12px;" data-i18n="bk_ics">⬇ Download .ics</button>
-          </div>
-        </form>
-
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ===== OWNER KEY POPUP ===== -->
-<div class="modal-bg" id="keyPromptModal" style="z-index:2200;">
-  <div class="glass modal-box" style="width:min(360px,92vw);padding:22px;">
-    <div class="modal-head" style="margin-bottom:12px;">
-      <span class="tag">Owner Verification</span>
-      <button type="button" class="c-arrow" id="closeKeyPromptBtn" style="width:32px;height:32px;font-size:14px;">✕</button>
-    </div>
-    <form id="ownerKeyForm" style="display:grid;gap:12px;">
-      <div class="field">
-        <label for="ownerKeyInput">Access Key</label>
-        <input id="ownerKeyInput" type="password" placeholder="••••••••" autocomplete="off" required>
-      </div>
-      <button type="submit" class="btn-gold-main" style="width:100%;padding:12px;">Unlock Manager Role →</button>
-      <div class="form-status" id="keyErrorMsg" style="color:#FDA4AF;font-size:12px;"></div>
-    </form>
-  </div>
-</div>
-
-<!-- ===== MANAGER ROLE SCHEDULE POPUP ===== -->
-<div class="modal-bg" id="managerModal" style="z-index:2250;">
-  <div class="glass modal-box" style="width:min(760px,96vw);">
-    <div class="modal-head">
-      <div>
-        <span class="tag">Manager Role · Schedule Control</span>
-        <h3 style="margin-top:4px;font-size:20px;">Manage Available Days &amp; Time Slots</h3>
-      </div>
-      <button type="button" class="c-arrow" id="closeManagerModal" style="width:36px;height:36px;font-size:16px;">✕</button>
-    </div>
-
-    <div class="lab-tabs-pill" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:16px;">
-      <button type="button" class="lab-tab active" data-mgr-tab="all">All Days · كل الأيام</button>
-      <button type="button" class="lab-tab" data-mgr-tab="specific">Specific · أيام معينة</button>
-      <button type="button" class="lab-tab" data-mgr-tab="bookings">Bookings · الحجوزات</button>
-    </div>
-
-    <div class="mgr-panel active" id="mgr-tab-all">
-      <p style="color:var(--muted);font-size:13px;margin:0 0 12px;">Toggle which weekdays are open for booking across the entire calendar, and choose which 30-min slots are active by default:</p>
-      <div style="margin-bottom:14px;">
-        <span class="tag" style="display:block;margin-bottom:8px;">1. Weekly Working Days</span>
-        <div class="wk-pills-row" id="mgrWeekdaysRow"></div>
-      </div>
-      <div style="margin-bottom:14px;">
-        <span class="tag" style="display:block;margin-bottom:8px;">2. Default 30-Min Slots (Applies to All Open Days)</span>
-        <div class="slots-grid" id="mgrAllSlotsGrid"></div>
-      </div>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;">
-        <input id="mgrNewSlotInput" type="text" placeholder="Add slot e.g. 05:30 PM" style="padding:9px 13px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(5,9,16,.8);color:#fff;font-family:var(--m);font-size:12px;width:190px;">
-        <button type="button" class="btn-outline-gold" id="mgrAddSlotBtn" style="padding:9px 14px;font-size:12px;">+ Add Slot</button>
-      </div>
-    </div>
-
-    <div class="mgr-panel" id="mgr-tab-specific">
-      <p style="color:var(--muted);font-size:13px;margin:0 0 12px;">Select a specific date to close/open the entire day or block individual 30-minute slots on that date only:</p>
-      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px;">
-        <input type="date" id="mgrDatePicker" style="padding:9px 13px;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(5,9,16,.85);color:#fff;font-family:var(--m);font-size:13px;">
-        <button type="button" class="btn-outline-gold" id="mgrToggleDayStatusBtn" style="padding:9px 15px;font-size:12px;">Toggle Day Open / Closed</button>
-        <span class="cf-badge" id="mgrSpecificDayBadge">Open</span>
-      </div>
-      <div class="slots-grid" id="mgrSpecificSlotsGrid"></div>
-    </div>
-
-    <div class="mgr-panel" id="mgr-tab-bookings">
-      <div class="booked-log-box" style="margin-top:0;">
-        <div class="bl-head">
-          <span>RECORDED BOOKINGS (LOCAL + LIVE SYNC)</span>
-          <button type="button" class="bl-clear" id="clearBookingsLogBtn">Clear Log</button>
-        </div>
-        <div id="bookedLogList" class="bl-list" style="max-height:240px;"></div>
-      </div>
-    </div>
-
-    <div style="margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <a class="c-btn" href="https://app.cal.com/availability" target="_blank" rel="noopener">📅 Cal.com Availability ↗</a>
-        <button type="button" class="c-btn" id="mgrCopyConfigBtn">📋 Copy Config for GitHub</button>
-        <button type="button" class="c-btn" id="mgrClearBookingsBtn">🧹 Clear Booked</button>
-        <button type="button" class="c-btn" id="mgrResetAllBtn">↺ Reset</button>
-      </div>
-      <button type="button" class="btn-gold-main" id="mgrSaveCloseBtn" style="padding:10px 22px;font-size:13px;">Save &amp; Close ✓</button>
-    </div>
-  </div>
-</div>
-
 <!-- ===== PROJECT CASE STUDY & FULLSCREEN MODAL ===== -->
-<div class="modal-bg" id="fsModal">
+<div class="modal-bg" id="fsModal" role="dialog" aria-modal="true" aria-label="Project Case Study">
   <div class="glass modal-box" style="width:min(980px,96vw);">
     <div class="modal-head">
       <div>
         <span class="cf-badge teal" id="fsTool">Power BI</span>
         <h3 id="fsTitle" style="margin-top:6px;font-size:21px;"></h3>
       </div>
-      <button type="button" class="c-arrow" id="closeFsModal" style="width:36px;height:36px;font-size:16px;">✕</button>
+      <button type="button" class="c-arrow" id="closeFsModal" aria-label="Close Case Study" style="width:36px;height:36px;font-size:16px;">✕</button>
     </div>
-    <div id="fsMedia" style="width:100%;aspect-ratio:16/9;border-radius:20px;overflow:hidden;border:1px solid rgba(255,255,255,.16);margin-bottom:14px;background:#080C14;"></div>
-    <p id="fsDesc" style="color:var(--muted);margin:0 0 14px;font-size:14px;"></p>
+    <div id="fsMedia" dir="ltr" style="width:100%;aspect-ratio:16/9;border-radius:20px;overflow:hidden;border:1px solid rgba(255,255,255,.16);margin-bottom:14px;background:#080C14;"></div>
+    <p id="fsDesc" style="color:var(--muted);margin:0 0 14px;font-size:14px;line-height:1.6;"></p>
     <div class="cs-grid">
       <div class="cs-box"><strong style="color:#FDA4AF;" data-i18n="cs_chal">01 · Business Challenge</strong><p id="fsChallenge"></p></div>
       <div class="cs-box"><strong style="color:var(--blue);" data-i18n="cs_arch">02 · Technical Architecture</strong><p id="fsArch"></p></div>
@@ -593,13 +535,13 @@ GROUP BY 1 ORDER BY total_ar DESC;</code></pre>
 <div class="guide-dock">
   <div class="glass guide-bubble" id="guideBubbleWrap">
     <div class="gb-head">
-      <span>● MAHMOUD'S AI GUIDE</span>
-      <button type="button" id="guideBubbleClose" aria-label="Hide">✕</button>
+      <span data-i18n="ai_head">● MAHMOUD'S AI GUIDE</span>
+      <button type="button" id="guideBubbleClose" aria-label="Hide assistant bubble">✕</button>
     </div>
-    <div id="guideBubbleText" data-i18n="ai_bubble">Hi! Ask me anything from Mahmoud's CV — nearest free slot, booking a call, age, experience, or certs.</div>
+    <div id="guideBubbleText" data-i18n="ai_bubble">Hi! Paste a job description to check match %, describe a project need, or ask anything from Mahmoud's CV.</div>
   </div>
 
-  <div class="glass chat-panel" id="chatPanel">
+  <div class="glass chat-panel" id="chatPanel" role="dialog" aria-label="Mahmoud's AI Guide">
     <div class="chat-head">
       <div>
         <strong id="chatTitle" style="color:var(--gl);font-family:var(--f);font-size:15px;">Mahmoud's AI Guide</strong>
@@ -608,7 +550,7 @@ GROUP BY 1 ORDER BY total_ar DESC;</code></pre>
       <div style="display:flex;gap:6px;">
         <button type="button" class="c-btn" id="chatVoiceBtn">🔊 Voice</button>
         <button type="button" class="c-btn" id="chatLangBtn">عربي</button>
-        <button type="button" class="c-btn" id="chatCloseBtn">✕</button>
+        <button type="button" class="c-btn" id="chatCloseBtn" aria-label="Close chat">✕</button>
       </div>
     </div>
     <div class="chat-messages" id="chatMessages"></div>
@@ -619,13 +561,13 @@ GROUP BY 1 ORDER BY total_ar DESC;</code></pre>
       <button type="button" class="c-bar-btn gold" id="chatBookBtn">📅 Reserve Call</button>
     </div>
     <form class="chat-in" id="chatForm">
-      <input type="text" id="chatInput" placeholder="Ask nearest slot, book 2 PM, age, CV..." autocomplete="off">
+      <input type="text" id="chatInput" placeholder="Ask about projects, experience, booking, CV..." autocomplete="off">
       <button type="submit" aria-label="Send">➤</button>
     </form>
   </div>
 
   <button type="button" class="avatar-btn" id="guideOrbBtn" aria-label="Open AI Assistant">
-    <svg viewBox="0 0 120 120" width="72" height="72" style="overflow:visible;">
+    <svg viewBox="0 0 120 120" width="72" height="72" style="overflow:visible;" aria-hidden="true">
       <clipPath id="avClip"><circle cx="60" cy="60" r="56"/></clipPath>
       <g clip-path="url(#avClip)">
         <defs>
@@ -647,10 +589,10 @@ GROUP BY 1 ORDER BY total_ar DESC;</code></pre>
         <path d="M53 62 Q60 67 67 62" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
       </g>
     </svg>
-    <span class="avatar-pill">Ask AI ✦</span>
+    <span class="avatar-pill" data-i18n="ai_pill">Ask AI ✦</span>
   </button>
 </div>
 
-<script src="app.js?v=29"></script>
+<script src="app.js?v=33"></script>
 </body>
 </html>
